@@ -404,6 +404,12 @@ export default async (req) => {
       if (!a) return json({ error: "unknown_appointment" }, 404);
       const now = new Date().toISOString();
       const who = acc.role === "admin" ? "administration" : (acc.me ? acc.me.name : "");
+      if (String(b.action || "") === "delete") {
+        if (!(acc.role === "principal" || acc.role === "admin")) return json({ error: "forbidden" }, 403);
+        appts.splice(appts.indexOf(a), 1);
+        await store.setJSON(APPTS_KEY, appts);
+        return json({ ok: true, deleted: true });
+      }
       const mine = acc.role === "doctor" && a.doctor === normMat(acc.me.matricule);
       const isPrincipalOrAdmin = acc.role === "principal" || acc.role === "admin";
       const action = String(b.action || "");
