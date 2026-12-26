@@ -1280,7 +1280,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     </div>
 
     <div class="hero-photo reveal"><div class="hp-frame" id="hpFrame"><div class="hp-ph"><span>🏥</span><strong>Photo de la clinique</strong><small>À ajouter depuis l'administration</small></div></div>
-    <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">📋</span><span class="hr-txt"><strong>Visualiser mes rendez-vous</strong><small>Accès sécurisé par mot de passe</small></span><span class="hr-arrow">→</span></button></div>
+    <button type="button" class="hero-rdv-btn" id="rdvViewHero"><span class="hr-ico">📋</span><span class="hr-txt"><strong>Rendez-vous — médecins</strong><small>Accès réservé au personnel médical</small></span><span class="hr-arrow">→</span></button></div>
   </div>
 </section>
 
@@ -1445,6 +1445,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <p>Voulez-vous prendre un rendez-vous ?</p>
         <div class="rdv-actions"><button type="button" class="btn primary" id="askYes">Oui</button><button type="button" class="btn outline" id="askNo">Non</button></div>
         <p class="rdv-ask-no" id="askNoMsg" hidden>D'accord. Vous pourrez prendre rendez-vous à tout moment depuis cette page.</p>
+      <div class="rdv-actions patient-rdv-row"><button type="button" class="btn outline" id="patRdvOpen">📋 Visualiser mes rendez-vous</button></div>
       </div>
     </div>
     <div class="pr-col pr-right" id="rdv">
@@ -1987,6 +1988,45 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
   </div>
 </div></div>
 <div id="printArea" aria-hidden="true"></div>
+<div class="acc-modal" id="patRdvModal"><div class="acc-box staff-box">
+  <button type="button" class="acc-x" id="patRdvClose" aria-label="Fermer">✕</button>
+  <div id="patRdvLogin">
+    <h3>Mes rendez-vous</h3>
+    <p class="admin-sub">Saisissez votre Code Patient et votre code d'accès à 6 chiffres.</p>
+    <div class="f-field"><label for="prCode">Code Patient</label><input id="prCode" value="HC-" autocomplete="off" /></div>
+    <div class="f-field"><label for="prPin">Code d'accès</label><input id="prPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+    <button type="button" class="btn primary" id="prLogin" style="width:100%">Voir mes rendez-vous</button>
+  </div>
+  <div id="patRdvView" hidden>
+    <h3 id="prWho">Mes rendez-vous</h3>
+    <div id="prList"></div>
+    <div class="id-actions"><button class="btn outline small" id="prRefresh" type="button">Actualiser</button><button class="btn outline small" id="prLogout" type="button">Fermer la session</button></div>
+    <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
+  </div>
+</div></div>
+<div class="acc-modal" id="rdvStaffModal" role="dialog" aria-modal="true" aria-label="Rendez-vous"><div class="acc-box staff-box">
+  <button type="button" class="acc-x" id="rsClose" aria-label="Fermer">✕</button>
+  <div id="rsLogin">
+    <h3>Rendez-vous — personnel médical</h3>
+    <p class="admin-sub">Connexion avec votre matricule et votre code d'accès personnel.</p>
+    <div class="f-field"><label for="rsMat">Matricule</label><input id="rsMat" autocomplete="off" /></div>
+    <div class="f-field"><label for="rsCode">Code d'accès personnel</label><input id="rsCode" type="password" autocomplete="off" /></div>
+    <button type="button" class="btn primary" id="rsLoginBtn" style="width:100%">Se connecter</button>
+  </div>
+  <div id="rsView" hidden>
+    <h3 id="rsTitle">Rendez-vous</h3>
+    <div class="pa-row" id="rsTools">
+      <button class="btn outline small" id="rsRefresh" type="button">Actualiser</button>
+      <button class="btn primary small" id="rsPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button>
+      <button class="btn outline small" id="rsVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button>
+    </div>
+    <div id="rsPatientsWrap" hidden><h4>Patientes inscrites en ligne</h4><div id="rsPatients"></div></div>
+    <h4 id="rsApptTitle">Rendez-vous</h4>
+    <div id="rsList"></div>
+    <div class="id-actions"><button class="btn outline small" id="rsLogout" type="button">Fermer la session</button></div>
+    <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
+  </div>
+</div></div>
 <div class="acc-modal" id="rdvModal" role="dialog" aria-modal="true" aria-label="Mes rendez-vous"><div class="acc-box rv-box">
   <button type="button" class="acc-x" id="rvClose" aria-label="Fermer">✕</button>
   <div id="rvGate"><h3 style="margin-bottom:6px">Mes rendez-vous</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Saisissez le mot de passe du Docteur ou de l'administrateur.</p>
@@ -3453,6 +3493,328 @@ $('accGuestBtn').addEventListener('click', () => {
   callName = ($('accName').value || '').trim().slice(0, 40) || (mine ? mine.name : 'Patient');
   closeAccess(); startRoom(accMode, c, false);
 });
+/* ═══════════════ RENDEZ-VOUS EN LIGNE (données sur le serveur) ═══════════════
+   Patientes : inscription, code d'accès, rendez-vous (voir uniquement les leurs).
+   Personnel médical : médecin principal (valide, oriente), médecins orientés (valident, changent la date),
+   secrétariat (liste du jour, change la date). Administration : même page. */
+const apiBase = () => CLOUD_CONFIG.BASE_URL;
+async function apiPost(path, body, bearer){
+  try {
+    const res = await fetch(`${apiBase()}/${path}`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, bearer ? { 'Authorization': 'Bearer ' + bearer } : {}), body: JSON.stringify(body || {}) });
+    let data = {}; try { data = await res.json(); } catch(e){}
+    return { status: res.status, data };
+  } catch(e){ return { status: 0, data: {} }; }
+}
+async function apiGet(path, bearer){
+  try {
+    const res = await fetch(`${apiBase()}/${path}`, { cache: 'no-store', headers: bearer ? { 'Authorization': 'Bearer ' + bearer } : {} });
+    let data = {}; try { data = await res.json(); } catch(e){}
+    return { status: res.status, data };
+  } catch(e){ return { status: 0, data: {} }; }
+}
+/* Messages clairs selon le motif renvoyé par le serveur. */
+function rdvErrorText(r){
+  const e = r && r.data ? r.data.error : '';
+  const rem = r && r.data && typeof r.data.remaining === 'number' ? r.data.remaining : null;
+  const map = {
+    slot_taken: "Ce créneau vient d'être pris : choisissez une autre heure.",
+    bad_pin: "Code d'accès incorrect" + (rem !== null ? (rem > 0 ? ' (' + rem + ' essai(s) restant(s)).' : '. Accès suspendu 15 minutes.') : '.'),
+    bad_code: "Code d'accès incorrect" + (rem !== null ? (rem > 0 ? ' (' + rem + ' essai(s) restant(s)).' : '. Accès suspendu 15 minutes.') : '.'),
+    locked: "Trop d'essais : accès suspendu pendant 15 minutes.",
+    unknown_patient: 'Code Patient introuvable : vérifiez-le ou inscrivez-vous.',
+    exists: "Vous êtes déjà inscrite. Utilisez « Visualiser mes rendez-vous » avec votre code d'accès.",
+    invalid_date: "La date choisie n'est pas valide.",
+    invalid_time: "L'heure choisie n'est pas valide.",
+    no_principal: "Aucun médecin principal n'est enregistré : contactez la clinique.",
+    cancelled: 'Ce rendez-vous est annulé.',
+    unknown_appointment: 'Rendez-vous introuvable.',
+    forbidden: 'Action non autorisée pour votre profil.',
+    unauthorized: 'Accès refusé : vérifiez vos identifiants.',
+    no_access_code: "Aucun code d'accès n'est défini pour ce matricule. Demandez à l'administrateur de le créer.",
+    unknown_member: 'Matricule introuvable dans la base du personnel.',
+    invalid_name: 'Nom et prénoms invalides (3 caractères minimum).',
+    invalid_pin: "Code d'accès invalide.",
+    invalid_code: 'Code Patient invalide.',
+    unknown_doctor: 'Médecin introuvable.',
+    photo_too_large: 'Photo trop lourde : choisissez une image plus petite.'
+  };
+  if (e && map[e]) return map[e];
+  if (r && r.status === 0) return 'Connexion au serveur impossible. Vérifiez votre connexion internet.';
+  return "Le serveur n'a pas pu traiter la demande. Rechargez la page (Ctrl+F5) puis réessayez.";
+}
+/* Créneaux occupés (public, sans aucune donnée personnelle) */
+async function loadSlots(){
+  const r = await apiGet('slots');
+  if (r.status !== 200 || !r.data.slots) return;
+  if (!rsAuth) window.__rdv = r.data.slots.map(s => ({ date: s.date, time: s.time, status: 'En attente', id: '' }));
+  try { fillSlots(); } catch(e){}
+}
+function normCodeInput(v){
+  let c = String(v || '').toUpperCase().replace(/\s+/g, '');
+  if (!/^HC-/.test(c)) c = 'HC-' + c.replace(/\D/g, '');
+  return c;
+}
+
+/* ── Formulaire d'inscription ── */
+$('ptSave').addEventListener('click', async () => {
+  if (!$('pt-ok').checked){ toast("Veuillez accepter l'enregistrement de vos informations."); return; }
+  const tel = internationalPhone();
+  if (!tel){
+    const c = phoneCountry(), r = phoneLimits(c);
+    toast(c.other ? 'Numéro invalide : indicatif suivi du numéro (8 à 15 chiffres).' : `Numéro invalide : ${r.max} chiffres attendus pour ${c.name}.`);
+    return;
+  }
+  const name = $('pt-name').value.trim();
+  if (name.length < 3){ toast('Saisissez vos nom et prénoms.'); return; }
+  if (!ptPhotoData){ toast('Ajoutez une photo du visage pour finaliser votre inscription.'); return; }
+  const code = patientCode(tel), pin = randPin();
+  const r = await apiPost('patient-register', { code, name, tel, city: $('pt-city').value.trim(), birth: $('pt-birth').value, photo: ptPhotoData, pin });
+  if (r.status !== 200){ toast(rdvErrorText(r)); return; }
+  showPtResult({ code, name, tel }, false, pin);
+  ['pt-name', 'pt-tel', 'pt-city', 'pt-birth'].forEach(id => $(id).value = ''); $('pt-ok').checked = false;
+  toast("Inscription réussie ✅ Notez bien votre code d'accès.");
+});
+
+/* Nom et numéro affichés dès que le Code Patient est saisi (lecture seule). */
+let lookupTimer = null;
+function lookupBookingPatient(){
+  clearTimeout(lookupTimer);
+  lookupTimer = setTimeout(async () => {
+    const code = bookingCode();
+    if (!code || code.length < 9){ clearBookingPatient(); return; }
+    const r = await apiPost('patient-lookup', { code });
+    if (r.status === 200 && bookingCode() === code){
+      $('rd-name').value = r.data.name; $('rd-name').readOnly = true;
+      $('rd-tel').value = '+' + r.data.tel; $('rd-tel').readOnly = true;
+    } else if (r.status === 404) clearBookingPatient();
+  }, 300);
+}
+
+/* ── Prise de rendez-vous ── */
+$('rdvSend').addEventListener('click', async () => {
+  const code = bookingCode();
+  if (!code){ toast('Saisissez votre Code Patient.'); return; }
+  const pin = $('rd-pin').value.trim();
+  if (!/^\d{6}$/.test(pin)){ toast("Saisissez votre code d'accès (6 chiffres)."); return; }
+  if (!$('rd-name').value.trim()){ toast('Code Patient introuvable : vérifiez-le ou inscrivez-vous.'); return; }
+  const date = $('rd-date').value, time = $('rd-time').value;
+  if (!date || !time){ toast("Choisissez la date et l'heure."); return; }
+  if (!$('rd-ok').checked){ toast("Veuillez accepter l'enregistrement de vos informations."); return; }
+  const r = await apiPost('rdv-book', { code, pin, service: $('rd-svc').value, mode: $('rd-mode').value, date, time, note: $('rd-note').value.trim() });
+  if (r.status !== 200){ toast(rdvErrorText(r)); if (r.status === 409) loadSlots(); return; }
+  rdvDone(r.data.appointment, isFri(date), true, pin, false);
+  $('rdvSend').disabled = true;
+  toast('Demande enregistrée ✅ — cliquez sur « Confirmer le rendez-vous ».');
+  loadSlots();
+});
+
+/* ── Espace patiente : « Visualiser mes rendez-vous » ── */
+let prAuth = null, prTimer = null;
+function openPatRdv(){
+  $('patRdvModal').classList.add('open');
+  if (prAuth){ $('patRdvLogin').hidden = true; $('patRdvView').hidden = false; }
+  else { $('patRdvLogin').hidden = false; $('patRdvView').hidden = true; if (!$('prCode').value) $('prCode').value = 'HC-'; setTimeout(() => $('prPin').focus(), 50); }
+}
+function closePatRdv(){ $('patRdvModal').classList.remove('open'); clearInterval(prTimer); prTimer = null; }
+function patRdvRender(list){
+  const box = $('prList'); box.innerHTML = '';
+  if (!list.length){ box.innerHTML = '<p>Vous n\'avez aucun rendez-vous.</p>'; return; }
+  list.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(a => {
+    const row = document.createElement('div'); row.className = 'orient-row';
+    const status = a.status === STATUS_CANCELLED_UI ? '✖ Annulé' : (a.status === 'Validé' ? '✅ Validé' : '⏳ En attente de validation');
+    row.innerHTML = '<div><strong>' + escapeHtml(dateFr(a.date)) + ' · ' + escapeHtml(a.time) + ' — ' + escapeHtml(a.service) + '</strong><br>' +
+      '<small>' + escapeHtml(a.mode) + ' · Réf. ' + escapeHtml(a.ref) + (a.doctorName ? ' · Médecin : ' + escapeHtml(a.doctorName) : '') + '</small><br>' +
+      '<small><b>' + escapeHtml(status) + '</b></small></div>';
+    if (a.status !== STATUS_CANCELLED_UI){
+      const mod = document.createElement('button'); mod.type = 'button'; mod.className = 'btn outline small'; mod.textContent = '✏️ Modifier la date';
+      const can = document.createElement('button'); can.type = 'button'; can.className = 'btn outline small'; can.textContent = 'Annuler';
+      const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
+      const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = a.date;
+      const tSel = document.createElement('select');
+      const fill = () => { const cur = tSel.value; tSel.innerHTML = ''; slotsFreeFor(dInp.value, a.id).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.replace(':', ' h '); tSel.appendChild(o); }); if (cur && [...tSel.options].some(o => o.value === cur)) tSel.value = cur; };
+      dInp.addEventListener('change', fill);
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = 'Enregistrer';
+      panel.append(dInp, tSel, ok);
+      mod.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden){ dInp.value = a.date; fill(); } });
+      ok.addEventListener('click', async () => {
+        const r = await apiPost('rdv-update', { code: prAuth.code, pin: prAuth.pin, id: a.id, date: dInp.value, time: tSel.value });
+        if (r.status !== 200){ toast(rdvErrorText(r)); return; }
+        toast('Rendez-vous modifié ✅ — en attente de validation.'); refreshPatRdv();
+      });
+      can.addEventListener('click', async () => {
+        if (!confirm('Annuler ce rendez-vous ?')) return;
+        const r = await apiPost('rdv-cancel', { code: prAuth.code, pin: prAuth.pin, id: a.id });
+        if (r.status !== 200){ toast(rdvErrorText(r)); return; }
+        toast('Rendez-vous annulé.'); refreshPatRdv();
+      });
+      const acts = document.createElement('div'); acts.className = 'pa-row'; acts.append(mod, can);
+      row.append(acts, panel);
+    }
+    box.appendChild(row);
+  });
+}
+const STATUS_CANCELLED_UI = 'Annulé';
+async function refreshPatRdv(){
+  if (!prAuth) return;
+  const r = await apiPost('patient-login', { code: prAuth.code, pin: prAuth.pin });
+  if (r.status !== 200){ toast(rdvErrorText(r)); if (r.status === 401 || r.status === 423){ prAuth = null; clearInterval(prTimer); $('patRdvView').hidden = true; $('patRdvLogin').hidden = false; } return; }
+  $('prWho').textContent = 'Bonjour ' + r.data.patient.name + ' (' + r.data.patient.code + ')';
+  patRdvRender(r.data.appointments || []);
+}
+$('patRdvOpen').addEventListener('click', openPatRdv);
+$('patRdvClose').addEventListener('click', closePatRdv);
+$('prLogin').addEventListener('click', async () => {
+  const code = normCodeInput($('prCode').value), pin = $('prPin').value.trim();
+  if (!/^\d{6}$/.test(pin)){ toast("Saisissez votre code d'accès (6 chiffres)."); return; }
+  const r = await apiPost('patient-login', { code, pin });
+  if (r.status !== 200){ toast(rdvErrorText(r)); return; }
+  prAuth = { code, pin, patient: r.data.patient };
+  $('prPin').value = '';
+  $('prWho').textContent = 'Bonjour ' + r.data.patient.name + ' (' + code + ')';
+  patRdvRender(r.data.appointments || []);
+  $('patRdvLogin').hidden = true; $('patRdvView').hidden = false;
+  clearInterval(prTimer); prTimer = setInterval(refreshPatRdv, 30000);
+});
+$('prRefresh').addEventListener('click', refreshPatRdv);
+/* Créneaux occupés : au chargement puis toutes les 30 secondes */
+loadSlots();
+setInterval(() => { if (!$('rdvStaffModal').classList.contains('open')) loadSlots(); }, 30000);
+$('prLogout').addEventListener('click', () => { prAuth = null; clearInterval(prTimer); prTimer = null; $('patRdvView').hidden = true; $('patRdvLogin').hidden = false; $('prCode').value = 'HC-'; });
+
+/* ── Page des rendez-vous : médecin principal, médecins orientés, secrétariat, administration ── */
+let rsAuth = null, rsTimer = null, rsRole = null, rsDoctors = [];
+function rsBody(extra){ return rsAuth && rsAuth.admin ? extra : Object.assign({ matricule: rsAuth.matricule, code: rsAuth.code }, extra); }
+function rsBearer(){ return rsAuth && rsAuth.admin ? getSyncToken(true) : ''; }
+function openRdvStaff(admin){
+  $('rdvStaffModal').classList.add('open');
+  if (admin){ rsAuth = { admin: true }; rsShowView(); refreshRdvStaff(); return; }
+  if (rsAuth){ rsShowView(); refreshRdvStaff(); }
+  else { $('rsLogin').hidden = false; $('rsView').hidden = true; setTimeout(() => $('rsMat').focus(), 50); }
+}
+function closeRdvStaff(){ $('rdvStaffModal').classList.remove('open'); clearInterval(rsTimer); rsTimer = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); loadSlots(); }
+function rsShowView(){ $('rsLogin').hidden = true; $('rsView').hidden = false; clearInterval(rsTimer); rsTimer = setInterval(refreshRdvStaff, 30000); }
+async function refreshRdvStaff(){
+  if (!rsAuth) return;
+  const bearer = rsBearer();
+  if (rsAuth.admin && !bearer){ closeRdvStaff(); return; }
+  const r = await apiPost('rdv-list', rsBody({}), bearer);
+  if (r.status !== 200){
+    toast(rdvErrorText(r));
+    if (!rsAuth.admin && (r.status === 401 || r.status === 403 || r.status === 404)){ rsAuth = null; clearInterval(rsTimer); $('rsView').hidden = true; $('rsLogin').hidden = false; }
+    return;
+  }
+  rsRole = r.data.role; rsDoctors = r.data.doctors || [];
+  window.__rdv = r.data.appointments || [];
+  renderRdvStaff(r.data);
+}
+function rsDocOptions(sel, current){
+  sel.innerHTML = '';
+  rsDoctors.forEach(d => { const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : ''); if (d.matricule === current) o.selected = true; sel.appendChild(o); });
+}
+function renderRdvStaff(data){
+  const role = data.role, today = todayLocal();
+  const principal = role === 'principal' || role === 'admin';
+  $('rsTitle').textContent = role === 'principal' ? 'Rendez-vous à valider et à orienter'
+    : role === 'doctor' ? 'Rendez-vous qui me sont orientés'
+    : role === 'secretary' ? 'Rendez-vous du jour' : 'Rendez-vous (administration)';
+  $('rsPatientsWrap').hidden = !(data.patients);
+  if (data.patients){
+    const box = $('rsPatients'); box.innerHTML = '';
+    if (!data.patients.length) box.innerHTML = '<p>Aucune patiente inscrite en ligne.</p>';
+    data.patients.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => {
+      const d = document.createElement('div'); d.className = 'admin-item';
+      d.textContent = p.name + ' · +' + p.tel + ' · ' + p.code + (p.city ? ' · ' + p.city : '') + ' · inscrite le ' + new Date(p.createdAt).toLocaleDateString('fr-FR');
+      box.appendChild(d);
+    });
+  }
+  $('rsPrint').hidden = role !== 'secretary';
+  $('rsVoice').hidden = !(role === 'principal' || role === 'doctor');
+  let rows = (data.appointments || []).filter(a => a.status !== STATUS_CANCELLED_UI);
+  if (role === 'secretary') rows = rows.filter(a => a.date === today);
+  rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $('rsApptTitle').textContent = 'Rendez-vous (' + rows.length + ')';
+  const list = $('rsList'); list.innerHTML = '';
+  if (!rows.length){ list.innerHTML = '<p>Aucun rendez-vous.</p>'; return; }
+  rows.forEach(a => list.appendChild(rsRowEl(a, role, principal)));
+}
+function rsRowEl(a, role, principal){
+  const row = document.createElement('div'); row.className = 'orient-row';
+  const st = a.status === 'Validé' ? '✅ Validé' : '⏳ En attente';
+  row.innerHTML = '<div><strong>' + escapeHtml(dateFr(a.date)) + ' · ' + escapeHtml(a.time) + ' — ' + escapeHtml(a.name) + '</strong><br>' +
+    '<small>+' + escapeHtml(a.tel) + ' · ' + escapeHtml(a.service) + ' · ' + escapeHtml(a.mode) + (a.note ? ' · Motif : ' + escapeHtml(a.note) : '') + '</small><br>' +
+    '<small>' + escapeHtml(st) + ' · Médecin : ' + escapeHtml(a.doctorName || '—') + ' · Réf. ' + escapeHtml(a.ref) + (a.modifiedBy ? ' · modifié par ' + escapeHtml(a.modifiedBy) : '') + '</small></div>';
+  const acts = document.createElement('div'); acts.className = 'pa-row'; acts.style.width = '100%';
+  const act = (make) => async () => {
+    const body = typeof make === 'function' ? make() : make;
+    const r = await apiPost('rdv-action', rsBody(body), rsBearer());
+    if (r.status !== 200){ toast(rdvErrorText(r)); if (r.status === 409) refreshRdvStaff(); return; }
+    toast('Enregistré ✅'); refreshRdvStaff(); loadSlots();
+  };
+  if (role !== 'secretary' || true){
+    if (a.status !== 'Validé' && (principal || role === 'doctor')){
+      const v = document.createElement('button'); v.type = 'button'; v.className = 'btn primary small'; v.textContent = 'Valider';
+      v.addEventListener('click', act({ id: a.id, action: 'validate' })); acts.appendChild(v);
+    }
+  }
+  if (principal){
+    const sel = document.createElement('select'); sel.className = 'orient-sel'; rsDocOptions(sel, a.doctor);
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'btn outline small'; o.textContent = 'Orienter';
+    o.addEventListener('click', act(() => ({ id: a.id, action: 'orient', doctor: sel.value })));
+    acts.append(sel, o);
+  }
+  // Changer la date : principal, médecin orienté, secrétariat
+  const mod = document.createElement('button'); mod.type = 'button'; mod.className = 'btn outline small'; mod.textContent = '✏️ Modifier la date';
+  const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
+  const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = a.date;
+  const tSel = document.createElement('select');
+  const fill = () => { const cur = tSel.value; tSel.innerHTML = ''; slotsFreeFor(dInp.value, a.id).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.replace(':', ' h '); tSel.appendChild(o); }); if (cur && [...tSel.options].some(o => o.value === cur)) tSel.value = cur; };
+  dInp.addEventListener('change', fill);
+  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = 'Enregistrer la date';
+  ok.addEventListener('click', act(() => ({ id: a.id, action: 'updateDate', date: dInp.value, time: tSel.value })));
+  panel.append(dInp, tSel, ok);
+  mod.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden){ dInp.value = a.date; fill(); } });
+  acts.appendChild(mod);
+  if (principal){
+    const can = document.createElement('button'); can.type = 'button'; can.className = 'btn outline small'; can.textContent = 'Annuler le rendez-vous';
+    can.addEventListener('click', () => { if (confirm('Annuler ce rendez-vous ?')) act({ id: a.id, action: 'cancel' })(); });
+    acts.appendChild(can);
+  }
+  row.append(acts, panel);
+  return row;
+}
+$('rsLoginBtn').addEventListener('click', async () => {
+  const mat = $('rsMat').value.trim(), code = $('rsCode').value.trim();
+  if (!mat || !code){ toast("Saisissez votre matricule et votre code d'accès."); return; }
+  const r = await apiPost('rdv-list', { matricule: mat, code });
+  if (r.status !== 200){ toast(rdvErrorText(r)); return; }
+  rsAuth = { matricule: mat, code }; $('rsCode').value = '';
+  rsRole = r.data.role; rsDoctors = r.data.doctors || []; window.__rdv = r.data.appointments || [];
+  rsShowView(); renderRdvStaff(r.data);
+});
+$('rsRefresh').addEventListener('click', refreshRdvStaff);
+$('rsClose').addEventListener('click', closeRdvStaff);
+$('rsLogout').addEventListener('click', () => { rsAuth = null; closeRdvStaff(); $('rsLogin').hidden = false; $('rsView').hidden = true; });
+$('rsVoice').addEventListener('click', () => {
+  if (!rsAuth || rsAuth.admin) return;
+  const today = todayLocal();
+  const mine = (window.__rdv || []).filter(a => a.status !== STATUS_CANCELLED_UI && a.date === today && a.doctor === normMatKey(rsAuth.matricule)).sort((a, b) => a.time.localeCompare(b.time));
+  rdvSpoken = false;
+  rdvText = mine.length ? 'Bonjour Docteur. Vous avez ' + mine.length + ' rendez-vous aujourd\'hui. ' + mine.map(a => 'À ' + sayTime(a.time) + ', ' + a.name + ', ' + a.service + '.').join(' ') : 'Bonjour Docteur. Aucun rendez-vous ne vous est orienté aujourd\'hui.';
+  speakRdv();
+});
+$('rsPrint').addEventListener('click', () => {
+  const today = todayLocal();
+  const rows = (window.__rdv || []).filter(a => a.status !== STATUS_CANCELLED_UI && a.date === today).sort((a, b) => a.time.localeCompare(b.time));
+  $('printArea').innerHTML = '<h2>Hope Road Hospital — Rendez-vous du ' + escapeHtml(dateFr(today)) + '</h2>' +
+    (rows.length ? rdvTableHtml(rows) : '<p>Aucun rendez-vous pour ce jour.</p>');
+  window.print();
+});
+function normMatKey(m){ return String(m || '').trim().toUpperCase(); }
+
+/* Accès à la page : bouton de l'accueil (personnel médical), administration */
+function openRdvViewer(){ openRdvStaff(!!adminAuthed); }
+function openRdvFromAdmin(){ $('adminOverlay').classList.remove('open'); openRdvStaff(true); }
+
 /* ═══════════════ ESPACE PERSONNEL (connexion par matricule et code personnel) ═══════════════ */
 let staffSession = null;   /* { matricule, code, member } : en mémoire seulement, effacé à la fermeture de la page */
 let stPhoto = '';
@@ -3586,28 +3948,7 @@ function staffVoiceText(m){
     : 'Bonjour Docteur. Aucun rendez-vous ne vous est orienté aujourd\'hui.';
 }
 $('stVoice').addEventListener('click', () => { if (!staffSession) return; rdvSpoken = false; rdvText = staffVoiceText(staffSession.member); speakRdv(); });
-function renderStaffRdv(){
-  const m = staffSession.member, role = staffRole(m), box = $('staffRdv');
-  box.hidden = role === 'other';
-  if (role === 'other') return;
-  const principal = role === 'doctor' && isPrincipal(m);
-  const secretary = role === 'secretary';
-  $('stRdvTitle').textContent = principal ? 'Rendez-vous à orienter' : (secretary ? 'Rendez-vous du jour à remettre au médecin' : 'Rendez-vous qui me sont orientés');
-  $('stDayLabel').hidden = !principal;           // seul le médecin principal choisit un autre jour (la secrétaire modifie les dates des rendez-vous)
-  $('stPrint').hidden = !secretary;              // la secrétaire imprime la liste du jour
-  $('stVoice').hidden = role !== 'doctor';       // annonce vocale : uniquement dans la page du médecin
-  if (!$('stDay').value) $('stDay').value = todayLocal();
-  const day = secretary ? todayLocal() : $('stDay').value;
-  const rows = staffRowsFor(role, m, day);
-  const list = $('stRdvList'); list.innerHTML = '';
-  if (!rows.length){
-    list.innerHTML = '<p>' + (role === 'doctor' && !principal ? 'Aucun rendez-vous ne vous a encore été orienté.' : 'Aucun rendez-vous pour ce jour.') + '</p>';
-    return;
-  }
-  if (principal) list.appendChild(orientListEl(rows));
-  else if (secretary) list.appendChild(secretaryListEl(rows));
-  else list.innerHTML = rdvTableHtml(rows);
-}
+function renderStaffRdv(){ }
 $('stDay').addEventListener('change', () => { if (staffSession) renderStaffRdv(); });
 $('stPrint').addEventListener('click', () => {
   const day = todayLocal();
@@ -3634,13 +3975,11 @@ function showStaffForm(){
 /* Lien « Espace personnel » dans la colonne Professionnels du pied de page (recréé après chaque mise à jour). */
 function ensureStaffFooterLink(){
   const ul = $('footerCol3');
-  if (!ul || $('staffFooterLink')) return;
-  [['doctor', '🩺 Espace médecin', 'staffFooterLink'], ['secretary', '🗂️ Secrétariat', 'staffFooterSec'], ['other', '👤 Mon espace personnel', 'staffFooterPerso']].forEach(([role, label, id]) => {
-    const li = document.createElement('li'), a = document.createElement('a');
-    a.href = '#'; a.id = id; a.className = 'staff-link'; a.textContent = label;
-    a.addEventListener('click', e => { e.preventDefault(); openStaff(role); });
-    li.appendChild(a); ul.appendChild(li);
-  });
+  if (!ul || $('staffFooterPerso')) return;
+  const li = document.createElement('li'), a = document.createElement('a');
+  a.href = '#'; a.id = 'staffFooterPerso'; a.className = 'staff-link'; a.textContent = '👤 Mon espace personnel';
+  a.addEventListener('click', e => { e.preventDefault(); openStaff('other'); });
+  li.appendChild(a); ul.appendChild(li);
 }
 $('staffClose').addEventListener('click', closeStaff);
 $('staffModal').addEventListener('click', e => { if (e.target === $('staffModal')) closeStaff(); });
@@ -3824,8 +4163,8 @@ $('addBaby').addEventListener('click', () => { adminDraft.aurore.unshift({ name:
 
 /* ═══════════════ RENDEZ-VOUS : STOCKAGE SUR LE SITE ═══════════════ */
 const RDV_KEY = 'hc_rdv_list';
-function getRdv(){ try { return JSON.parse(localStorage.getItem(RDV_KEY) || '[]'); } catch(e){ return []; } }
-function setRdv(a){ try { localStorage.setItem(RDV_KEY, JSON.stringify(a)); return true; } catch(e){ toast('Stockage indisponible sur cet appareil.'); return false; } }
+function getRdv(){ return window.__rdv || []; }
+function setRdv(a){ return true; }
 function todayLocal(){ const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 const SLOTS = (() => { const a = []; for (let m = 8 * 60; m <= 17 * 60 + 30; m += 30){ if (m >= 12 * 60 && m < 14 * 60) continue; a.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); } return a; })();
 function fillSlots(){
@@ -3882,15 +4221,7 @@ async function verifyPatient(code, pinh){
   return getPat().some(x => x.code === code && x.pinh === pinh);
 }
 /* Quand le Code Patient est saisi, affiche les informations de la patiente (lecture seule). */
-function lookupBookingPatient(){
-  const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
-  if (!raw || raw === 'HC-'){ clearBookingPatient(); return; }
-  const code = /^HC-/.test(raw) ? raw : patientCode(raw);
-  const p = getPat().find(x => x.code === code);
-  if (!p){ clearBookingPatient(); return; }
-  $('rd-name').value = p.name; $('rd-name').readOnly = true;
-  $('rd-tel').value = '+' + p.tel; $('rd-tel').readOnly = true;
-}
+
 function clearBookingPatient(){
   ['rd-name', 'rd-tel'].forEach(id => { $(id).value = ''; $(id).readOnly = true; });
 }
@@ -3929,22 +4260,7 @@ function bookingCode(){
   return /^HC-/.test(raw) ? raw : patientCode(raw);
 }
 /* Affiche les rendez-vous en cours une fois le code d'accès (6 chiffres) vérifié. */
-async function refreshMyBookings(){
-  const box = $('rdMine'); box.hidden = true; box.innerHTML = '';
-  const code = bookingCode(), pin = $('rd-pin').value.trim();
-  if (!code || !/^\d{6}$/.test(pin)) return;
-  const p = getPat().find(x => x.code === code);
-  if (!p || !p.pinh || (await pinHash(code, pin)) !== p.pinh) return;
-  const mine = getRdv().filter(r => r.code === code && r.status !== 'Annulé');
-  box.hidden = false; box.append(h('strong', '', 'Vos rendez-vous en cours'));
-  if (!mine.length){ box.append(h('p', '', 'Aucun rendez-vous en cours.')); return; }
-  mine.forEach(r => {
-    const row = h('div', 'rd-mine-row', r.ref + ' · ' + dateFr(r.date) + ' à ' + r.time + ' · ' + r.service + ' · ' + r.mode + ' · ' + r.status);
-    const mod = h('button', '', '✏️ Modifier'); mod.type = 'button'; mod.addEventListener('click', () => startEditRdv(r.id));
-    const can = h('button', '', '✖ Annuler'); can.type = 'button'; can.addEventListener('click', () => cancelRdv(r.id));
-    row.append(mod, can); box.append(row);
-  });
-}
+async function refreshMyBookings(){ }
 function startEditRdv(id){
   const r = getRdv().find(x => x.id === id); if (!r) return;
   editingRdvId = id;
@@ -3999,45 +4315,7 @@ function resetBookingForm(){
   fillSlots(); renderStats();
   toast('Formulaire vidé. Vous pouvez saisir un nouveau rendez-vous.');
 }
-$('rdvSend').addEventListener('click', async () => {
-  if (OTP_ON){ await otpBook(); return; }
-  const v = id => $(id).value.trim();
-  let code = v('rd-code').toUpperCase().replace(/\s+/g, ''); if (code === 'HC-') code = ''; if (code && !/^HC-/.test(code)) code = patientCode(code);
-  const name = v('rd-name'), tel = v('rd-tel'), date = v('rd-date'), time = v('rd-time'), wa = waPatient(tel);
-  if (!code){ toast('Saisissez votre Code Patient. Pas encore inscrite ? Inscrivez-vous d\'abord dans l\'Espace patient.'); return; }
-  if (name.length < 3){ toast('Indiquez votre nom et prénoms.'); return; }
-  if (wa.length < 11 || wa.length > 15){ toast('Indiquez un numéro WhatsApp valide, avec l\'indicatif (ex. +225 07 00 00 00 00).'); return; }
-  if (code !== patientCode(tel)){ toast('Le Code Patient ne correspond pas au numéro WhatsApp saisi.'); return; }
-  const pin = v('rd-pin');
-  const pinh = pin ? await pinHash(code, pin) : '';
-  if (!pinh){ toast('Saisissez votre code d\'accès.'); return; }
-  if (!(await verifyPatient(code, pinh))){ toast('Code Patient ou code d\'accès incorrect. Vous devez d\'abord vous inscrire dans l\'Espace patient.'); return; }
-  if (!date || dayDiff(date) < 0){ toast('Choisissez une date à venir.'); return; }
-  if (!time){ toast('Choisissez une heure.'); return; }
-  if (!$('rd-ok').checked){ toast('Veuillez accepter l\'utilisation de vos informations pour continuer.'); return; }
-  const principal = principalDoctor();
-  if (!principal){ toast('Aucun médecin principal n\'est enregistré dans la base du personnel.'); return; }
-  const docMat = principal.matricule, docName = principal.name;
-  const list = getRdv();
-  if (list.some(x => x.id !== editingRdvId && x.date === date && x.time === time && x.status !== 'Annulé')){ toast('Ce créneau vient d\'être pris : choisissez une autre heure.'); fillSlots(); return; }
-  const edited = !!editingRdvId;
-  let saved = null;
-  if (edited){
-    saved = list.find(x => x.id === editingRdvId);
-    if (!saved){ toast('Rendez-vous introuvable.'); return; }
-    Object.assign(saved, { service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), doctor: docMat, doctorName: docName, status: 'En attente', modified: new Date().toISOString() });
-  } else {
-    saved = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ref: 'RDV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), created: new Date().toISOString(),
-      code: code, name: name, tel: tel, service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), doctor: docMat, doctorName: docName, status: 'En attente' };
-    list.push(saved);
-  }
-  if (!setRdv(list)) return;
-  if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', saved);
-  editingRdvId = null;
-  rdvDone(saved, isFri(date), true, pin, edited); $('rdvSend').disabled = true;
-  toast(edited ? 'Modification enregistrée ✅' : 'Demande enregistrée ✅ — cliquez sur « Confirmer le rendez-vous » pour un autre rendez-vous.');
-  fillSlots(); renderStats(); refreshMyBookings();
-});
+
 
 /* ── Interface « Visualiser mes rendez-vous » (mot de passe) ── */
 let rvAuthed = false, rvFails = 0, rvLock = 0;
@@ -4045,21 +4323,8 @@ function h(tag, cls, text){ const e = document.createElement(tag); if (cls) e.cl
 function dayDiff(d){ const [y, m, j] = d.split('-').map(Number); return Math.round((new Date(y, m - 1, j) - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000); }
 function dateFr(d){ const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
 /* Ouvre la fenêtre Rendez-vous / Patients depuis l'administration : l'administration est fermée pour laisser la place. */
-function openRdvFromAdmin(tab){
-  $('adminOverlay').classList.remove('open');
-  openRdvViewer();
-  if (rvAuthed || adminAuthed) showRvTab(tab);
-  const box = document.querySelector('#rdvModal .rv-box'); if (box) box.scrollTop = 0;
-}
-function openRdvViewer(){
-  /* Médecins et secrétariat : connexion personnelle uniquement, jamais la page administration. */
-  if (!adminAuthed){ openStaff(); return; }
-  $('rdvModal').classList.add('open');
-  $('rvBackAdmin').hidden = !adminAuthed;
-  const ok = (rvAuthed || adminAuthed) && (!Cloud.on() || Cloud.authed);
-  $('rvGate').style.display = ok ? 'none' : 'block'; $('rvMain').style.display = ok ? 'block' : 'none';
-  if (ok) showRvTab('rdv'); else setTimeout(() => $('rvPass').focus(), 50);
-}
+
+
 function closeRv(){ $('rdvModal').classList.remove('open'); $('rvPass').value = ''; }
 function isFri(d){ const [y, m, j] = d.split('-').map(Number); return new Date(y, m - 1, j).getDay() === 5; }
 function practitioners(){
@@ -4288,8 +4553,8 @@ window.dispatchEvent(new Event('scroll'));
 
 /* ═══════════════ BASE DES PATIENTS : CODE PATIENT HC-<téléphone> ═══════════════ */
 const PAT_KEY = 'hc_patients';
-function getPat(){ try { return JSON.parse(localStorage.getItem(PAT_KEY) || '[]'); } catch(e){ return []; } }
-function setPat(a){ try { localStorage.setItem(PAT_KEY, JSON.stringify(a)); return true; } catch(e){ toast('Stockage indisponible sur cet appareil.'); return false; } }
+function getPat(){ return window.__pat || []; }
+function setPat(a){ return true; }
 function patientCode(tel){ const w = waPatient(tel); return 'HC-' + (w.startsWith('225') && w.length === 13 ? w.slice(3) : w); }
 function registerPatient(d, by){
   const name = (d.name || '').trim(), wa = waPatient(d.tel || '');
@@ -4442,28 +4707,7 @@ function internationalPhone(){
   refreshPhoneField();
 })();
 
-$('ptSave').addEventListener('click', async () => {
-  if (OTP_ON){ await otpRegister(); return; }
-  if (!$('pt-ok').checked){ toast('Veuillez accepter l\'enregistrement de vos informations.'); return; }
-  const tel = internationalPhone();
-  if (!tel){
-    const c = phoneCountry(), r = phoneLimits(c);
-    toast(c.other ? 'Numéro invalide : indicatif suivi du numéro (8 à 15 chiffres).' : `Numéro invalide : ${r.max} chiffres attendus pour ${c.name}.`);
-    return;
-  }
-  const code = patientCode(tel), ex = getPat().find(x => x.code === code);
-  if (ex && ex.pinh){ showPtResult(ex, true, ''); toast('Vous êtes déjà inscrite. Votre code d\'accès vous a été remis à l\'inscription.'); return; }
-  const pin = randPin(), pinh = await pinHash(code, pin);
-  if (!ptPhotoData){ toast('Ajoutez une photo du visage pour finaliser votre inscription.'); return; }
-  const r = registerPatient({ name: $('pt-name').value, tel: tel, city: $('pt-city').value, birth: $('pt-birth').value, pinh: pinh, photo: ptPhotoData }, 'patient');
-  if (!r.ok){ toast(r.msg); return; }
-  if (Cloud.on() && !Cloud.authed) Cloud.submit('patients', 'code', r.rec);
-  try { localStorage.setItem(ME_KEY, JSON.stringify({ code: r.code, pinh: pinh, name: r.rec.name, tel: r.rec.tel })); } catch(e){}
-  if (Cloud.on()){ Cloud.startPolling(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }
-  showPtResult(r.rec, false, pin);
-  ['pt-name','pt-tel','pt-city','pt-birth'].forEach(id => $(id).value = ''); $('pt-ok').checked = false; renderStats();
-  toast('Inscription réussie ✅ Notez bien votre code d\'accès.');
-});
+
 
 /* ── Onglet « Patients » (Docteur / administrateur, après mot de passe) ── */
 function showRvTab(t){
