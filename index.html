@@ -1766,6 +1766,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
           </div>
           <div class="admin-field"><label>Missions / description</label><textarea id="id-desc"></textarea></div>
           <div class="admin-field"><label for="id-code">Code d'accès personnel</label><div class="pa-row"><input id="id-code" type="password" autocomplete="new-password" placeholder="6 caractères min., lettres et chiffres" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Au moins 6 caractères, avec des lettres et des chiffres. Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
+          <div class="admin-field"><label>Codes d'accès du personnel</label><div class="pa-row"><button class="btn outline small" id="staffCodesCheck" type="button">Vérifier les codes</button></div><div id="staffCodesList"></div></div>
           <div class="admin-field"><label>Signalements du personnel</label><div class="pa-row"><button class="btn outline small" id="staffReportsRefresh" type="button">Actualiser la liste</button></div><div id="staffReportsList"></div></div>
           <div class="id-actions">
             <button class="btn primary small" id="idSave" type="button">Enregistrer la fiche</button>
@@ -3650,9 +3651,7 @@ $('stLogin').addEventListener('click', async () => {
   if (!mat || !code){ toast('Saisissez votre matricule et votre code d\'accès.'); return; }
   const r = await staffPost('staff-login', { matricule: mat, code });
   if (r.status === 200){ staffSession = { matricule: mat, code, member: r.data.member }; $('stCode').value = ''; showStaffForm(); return; }
-  if (r.status === 401) toast('Matricule ou code incorrect. Après plusieurs échecs, l\'accès est suspendu quelques minutes.');
-  else if (r.status === 404) toast('Fiche introuvable. Contactez l\'administration.');
-  else toast('Serveur indisponible. Réessayez plus tard.');
+  toast(staffErrorText(r));
 });
 $('stPdf').addEventListener('click', async () => {
   const m = staffSession.member;
@@ -3670,10 +3669,20 @@ $('stReportSend').addEventListener('click', async () => {
   if (message.length < 3){ toast('Décrivez l\'erreur avant d\'envoyer.'); return; }
   const r = await staffPost('staff-report', { matricule: staffSession.matricule, code: staffSession.code, message });
   if (r.status === 200){ $('stReport').value = ''; toast('Signalement envoyé à l\'administration ✅'); }
-  else if (r.status === 401){ staffSession = null; showStaffLogin(); toast('Session expirée. Reconnectez-vous.'); }
-  else toast('Envoi impossible. Réessayez.');
+  else if (r.status === 401 && r.data && r.data.error === 'bad_code'){ staffSession = null; showStaffLogin(); toast(staffErrorText(r)); }
+  else toast(staffErrorText(r));
 });
 $('stLogout').addEventListener('click', () => { staffSession = null; showStaffLogin(); });
+/* Message clair selon le motif renvoyé par le serveur. */
+function staffErrorText(r){
+  const e = r && r.data ? r.data.error : '';
+  if (e === 'bad_code') return "Code d'accès incorrect" + (typeof r.data.remaining === 'number' && r.data.remaining > 0 ? ' (' + r.data.remaining + ' essai(s) restant(s)).' : '.');
+  if (e === 'locked') return "Trop d'essais : accès suspendu pendant 15 minutes.";
+  if (e === 'no_access_code') return "Aucun code d'accès n'est encore défini pour ce matricule. Demandez à l'administrateur de le créer.";
+  if (e === 'unknown_member') return "Matricule introuvable dans la base du personnel.";
+  if (r && r.status === 0) return 'Connexion au serveur impossible. Vérifiez votre connexion internet.';
+  return "Connexion impossible : la version du site n'est peut-être pas à jour. Rechargez la page (Ctrl+F5) puis réessayez.";
+}
 /* Signalements envoyés par le personnel (administrateur). */
 async function loadStaffReports(){
   const token = getSyncToken(true); if (!token) return;
@@ -3698,6 +3707,24 @@ async function loadStaffReports(){
   });
 }
 $('staffReportsRefresh').addEventListener('click', loadStaffReports);
+$('staffCodesCheck').addEventListener('click', async () => {
+  const token = getSyncToken(true); if (!token) return;
+  const box = $('staffCodesList'); box.innerHTML = '<small>Vérification…</small>';
+  let res = null;
+  try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-codes`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
+  if (!res || !res.ok){
+    if (res && res.status === 401) forgetSyncToken();
+    box.innerHTML = '<small>Impossible de charger la liste (mot de passe administrateur ou fonction serveur non à jour).</small>'; return;
+  }
+  const members = (await res.json()).members || [];
+  box.innerHTML = '';
+  if (!members.length){ box.innerHTML = '<small>Aucun membre n\'a de matricule publié. Renseignez le matricule dans Identité, puis cliquez sur Enregistrer & Synchroniser.</small>'; return; }
+  members.forEach(m => {
+    const d = document.createElement('div'); d.className = 'admin-item';
+    d.textContent = (m.hasCode ? '✅ ' : '❌ Aucun code — ') + (m.name || '—') + ' (' + m.matricule + ')';
+    box.appendChild(d);
+  });
+});
 
 /* Définir le code d'accès personnel d'un membre (administrateur). */
 $('idSetCode').addEventListener('click', async () => {
