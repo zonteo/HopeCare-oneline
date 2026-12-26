@@ -1137,6 +1137,37 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 /* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
 [hidden]{display:none!important}
 
+/* ── Page des rendez-vous (cartes) ── */
+.rs-wide{max-width:1100px;width:96vw;max-height:92vh;overflow:auto}
+.rs-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rs-tabs{display:flex;gap:6px;background:#e8f6f4;padding:4px;border-radius:12px}
+.rs-tab{border:0;background:transparent;padding:7px 14px;border-radius:9px;font-weight:700;cursor:pointer;color:#000}
+.rs-tab.on{background:linear-gradient(90deg,#0a5f59,#0f9f93);color:#fff}
+.rs-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.rs-stat{background:#eef9ff;border:1px solid #bfe7e2;border-radius:12px;padding:10px;text-align:center;box-shadow:0 4px 12px rgba(10,60,56,.08)}
+.rs-stat b{display:block;font-size:1.3rem;color:#0a6f68}
+.rs-stat span{font-size:.8rem;color:#000;font-weight:700}
+.rs-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rs-filters input,.rs-filters select{width:auto;min-width:180px}
+.rs-day{font-weight:800;color:#000;margin:14px 0 6px;font-size:.95rem}
+.rs-card{background:#fff;border:1px solid #cfe3e0;border-left:5px solid #f3b34c;border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(10,60,56,.08)}
+.rs-card.ok{border-left-color:#0f9f93}
+.rs-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rs-time{font-weight:800;color:#0a6f68}
+.rs-phone{color:#0a6f68;font-weight:700}
+.rs-chip{font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px}
+.rs-chip.wait{background:#fff4d6;color:#000}
+.rs-chip.ok{background:#d9f5ef;color:#000}
+.rs-sub{font-size:.9rem;color:#000;margin-top:4px}
+.rs-meta{font-size:.78rem;color:#000;opacity:.8;margin-top:6px}
+.rs-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rs-code{font-family:monospace;font-weight:700;color:#0a6f68;background:#eef9ff;border:1px solid #bfe7e2;border-radius:8px;padding:2px 6px}
+.rs-table-wrap{overflow:auto;border:1px solid #cfe3e0;border-radius:12px}
+.rs-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.rs-table th{background:#0a5f59;color:#fff;text-align:left;padding:8px;white-space:nowrap}
+.rs-table td{padding:7px 8px;border-top:1px solid #e3efed;color:#000;white-space:nowrap}
+.rs-table tr:nth-child(even) td{background:#f5fbfa}
+@media(max-width:880px){.rs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ── Accès discrets du personnel (pied de page) ── */
 .staff-link{font-size:.8rem;color:#6b7f7d!important;opacity:.75;text-decoration:none}
 .staff-link:hover{opacity:1;text-decoration:underline}
@@ -2004,7 +2035,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
   </div>
 </div></div>
-<div class="acc-modal" id="rdvStaffModal" role="dialog" aria-modal="true" aria-label="Rendez-vous"><div class="acc-box staff-box">
+<div class="acc-modal" id="rdvStaffModal" role="dialog" aria-modal="true" aria-label="Rendez-vous"><div class="acc-box rs-wide">
   <button type="button" class="acc-x" id="rsClose" aria-label="Fermer">✕</button>
   <div id="rsLogin">
     <h3>Rendez-vous — personnel médical</h3>
@@ -2014,15 +2045,29 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     <button type="button" class="btn primary" id="rsLoginBtn" style="width:100%">Se connecter</button>
   </div>
   <div id="rsView" hidden>
-    <h3 id="rsTitle">Rendez-vous</h3>
-    <div class="pa-row" id="rsTools">
-      <button class="btn outline small" id="rsRefresh" type="button">Actualiser</button>
-      <button class="btn primary small" id="rsPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button>
-      <button class="btn outline small" id="rsVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button>
+    <div class="rs-top">
+      <button class="btn outline small" id="rsBackAdmin" type="button" hidden>← Retour à l'administration</button>
+      <div class="rs-tabs">
+        <button type="button" class="rs-tab on" id="rsTabR">🗓️ Rendez-vous</button>
+        <button type="button" class="rs-tab" id="rsTabP" hidden>👥 Patients</button>
+      </div>
     </div>
-    <div id="rsPatientsWrap" hidden><h4>Patientes inscrites en ligne</h4><div id="rsPatients"></div></div>
-    <h4 id="rsApptTitle">Rendez-vous</h4>
-    <div id="rsList"></div>
+    <div id="rsPaneR">
+      <div class="rs-stats" id="rsStats"></div>
+      <div class="rs-filters">
+        <select id="rsFilter"><option value="all">Tous</option><option value="pending">En attente</option><option value="valid">Validés</option></select>
+        <input id="rsSearch" placeholder="Rechercher un nom…" autocomplete="off" />
+        <button class="btn outline small" id="rsRefresh" type="button">Actualiser</button>
+        <button class="btn primary small" id="rsPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button>
+        <button class="btn outline small" id="rsVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button>
+      </div>
+      <div id="rsList"></div>
+    </div>
+    <div id="rsPaneP" hidden>
+      <div class="rs-stats" id="rsPStats"></div>
+      <div class="rs-filters"><input id="rsPSearch" placeholder="Nom, code ou numéro…" autocomplete="off" /></div>
+      <div class="rs-table-wrap"><table class="rs-table"><thead><tr><th>N°</th><th>Code Patient</th><th>Nom et prénoms</th><th>WhatsApp</th><th>Quartier / Ville</th><th>Naissance</th><th>Inscrit le</th></tr></thead><tbody id="rsPBody"></tbody></table></div>
+    </div>
     <div class="id-actions"><button class="btn outline small" id="rsLogout" type="button">Fermer la session</button></div>
     <p class="admin-hint">Les informations sont actualisées automatiquement toutes les 30 secondes.</p>
   </div>
@@ -3711,77 +3756,8 @@ function rsDocOptions(sel, current){
   sel.innerHTML = '';
   rsDoctors.forEach(d => { const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : ''); if (d.matricule === current) o.selected = true; sel.appendChild(o); });
 }
-function renderRdvStaff(data){
-  const role = data.role, today = todayLocal();
-  const principal = role === 'principal' || role === 'admin';
-  $('rsTitle').textContent = role === 'principal' ? 'Rendez-vous à valider et à orienter'
-    : role === 'doctor' ? 'Rendez-vous qui me sont orientés'
-    : role === 'secretary' ? 'Rendez-vous du jour' : 'Rendez-vous (administration)';
-  $('rsPatientsWrap').hidden = !(data.patients);
-  if (data.patients){
-    const box = $('rsPatients'); box.innerHTML = '';
-    if (!data.patients.length) box.innerHTML = '<p>Aucune patiente inscrite en ligne.</p>';
-    data.patients.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(p => {
-      const d = document.createElement('div'); d.className = 'admin-item';
-      d.textContent = p.name + ' · +' + p.tel + ' · ' + p.code + (p.city ? ' · ' + p.city : '') + ' · inscrite le ' + new Date(p.createdAt).toLocaleDateString('fr-FR');
-      box.appendChild(d);
-    });
-  }
-  $('rsPrint').hidden = role !== 'secretary';
-  $('rsVoice').hidden = !(role === 'principal' || role === 'doctor');
-  let rows = (data.appointments || []).filter(a => a.status !== STATUS_CANCELLED_UI);
-  if (role === 'secretary') rows = rows.filter(a => a.date === today);
-  rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  $('rsApptTitle').textContent = 'Rendez-vous (' + rows.length + ')';
-  const list = $('rsList'); list.innerHTML = '';
-  if (!rows.length){ list.innerHTML = '<p>Aucun rendez-vous.</p>'; return; }
-  rows.forEach(a => list.appendChild(rsRowEl(a, role, principal)));
-}
-function rsRowEl(a, role, principal){
-  const row = document.createElement('div'); row.className = 'orient-row';
-  const st = a.status === 'Validé' ? '✅ Validé' : '⏳ En attente';
-  row.innerHTML = '<div><strong>' + escapeHtml(dateFr(a.date)) + ' · ' + escapeHtml(a.time) + ' — ' + escapeHtml(a.name) + '</strong><br>' +
-    '<small>+' + escapeHtml(a.tel) + ' · ' + escapeHtml(a.service) + ' · ' + escapeHtml(a.mode) + (a.note ? ' · Motif : ' + escapeHtml(a.note) : '') + '</small><br>' +
-    '<small>' + escapeHtml(st) + ' · Médecin : ' + escapeHtml(a.doctorName || '—') + ' · Réf. ' + escapeHtml(a.ref) + (a.modifiedBy ? ' · modifié par ' + escapeHtml(a.modifiedBy) : '') + '</small></div>';
-  const acts = document.createElement('div'); acts.className = 'pa-row'; acts.style.width = '100%';
-  const act = (make) => async () => {
-    const body = typeof make === 'function' ? make() : make;
-    const r = await apiPost('rdv-action', rsBody(body), rsBearer());
-    if (r.status !== 200){ toast(rdvErrorText(r)); if (r.status === 409) refreshRdvStaff(); return; }
-    toast('Enregistré ✅'); refreshRdvStaff(); loadSlots();
-  };
-  if (role !== 'secretary' || true){
-    if (a.status !== 'Validé' && (principal || role === 'doctor')){
-      const v = document.createElement('button'); v.type = 'button'; v.className = 'btn primary small'; v.textContent = 'Valider';
-      v.addEventListener('click', act({ id: a.id, action: 'validate' })); acts.appendChild(v);
-    }
-  }
-  if (principal){
-    const sel = document.createElement('select'); sel.className = 'orient-sel'; rsDocOptions(sel, a.doctor);
-    const o = document.createElement('button'); o.type = 'button'; o.className = 'btn outline small'; o.textContent = 'Orienter';
-    o.addEventListener('click', act(() => ({ id: a.id, action: 'orient', doctor: sel.value })));
-    acts.append(sel, o);
-  }
-  // Changer la date : principal, médecin orienté, secrétariat
-  const mod = document.createElement('button'); mod.type = 'button'; mod.className = 'btn outline small'; mod.textContent = '✏️ Modifier la date';
-  const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
-  const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = a.date;
-  const tSel = document.createElement('select');
-  const fill = () => { const cur = tSel.value; tSel.innerHTML = ''; slotsFreeFor(dInp.value, a.id).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.replace(':', ' h '); tSel.appendChild(o); }); if (cur && [...tSel.options].some(o => o.value === cur)) tSel.value = cur; };
-  dInp.addEventListener('change', fill);
-  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = 'Enregistrer la date';
-  ok.addEventListener('click', act(() => ({ id: a.id, action: 'updateDate', date: dInp.value, time: tSel.value })));
-  panel.append(dInp, tSel, ok);
-  mod.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden){ dInp.value = a.date; fill(); } });
-  acts.appendChild(mod);
-  if (principal){
-    const can = document.createElement('button'); can.type = 'button'; can.className = 'btn outline small'; can.textContent = 'Annuler le rendez-vous';
-    can.addEventListener('click', () => { if (confirm('Annuler ce rendez-vous ?')) act({ id: a.id, action: 'cancel' })(); });
-    acts.appendChild(can);
-  }
-  row.append(acts, panel);
-  return row;
-}
+function renderRdvStaff(data){ return renderRdvStaffNew(data); }
+function rsRowEl(a, role, principal){ return null; }
 $('rsLoginBtn').addEventListener('click', async () => {
   const mat = $('rsMat').value.trim(), code = $('rsCode').value.trim();
   if (!mat || !code){ toast("Saisissez votre matricule et votre code d'accès."); return; }
@@ -3814,6 +3790,143 @@ function normMatKey(m){ return String(m || '').trim().toUpperCase(); }
 /* Accès à la page : bouton de l'accueil (personnel médical), administration */
 function openRdvViewer(){ openRdvStaff(!!adminAuthed); }
 function openRdvFromAdmin(){ $('adminOverlay').classList.remove('open'); openRdvStaff(true); }
+
+
+/* ── Page des rendez-vous : présentation par cartes, onglets Rendez-vous / Patients ── */
+let rsLast = null, rsTab = 'R';
+function rsActive(){ return (window.__rdv || []).filter(a => a.status !== STATUS_CANCELLED_UI); }
+function rsDayLabel(d){
+  const t = todayLocal(), tm = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const txt = new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return d === t ? txt + ' · Aujourd\'hui' : (d === tm ? txt + ' · Demain' : txt);
+}
+function rsSetTab(t){
+  rsTab = t;
+  $('rsPaneR').hidden = t !== 'R'; $('rsPaneP').hidden = t !== 'P';
+  $('rsTabR').classList.toggle('on', t === 'R'); $('rsTabP').classList.toggle('on', t === 'P');
+}
+function renderRdvStaffNew(data){
+  if (data) rsLast = data;
+  if (!rsLast) return;
+  const role = rsLast.role, principal = role === 'principal' || role === 'admin';
+  $('rsBackAdmin').hidden = role !== 'admin';
+  $('rsTabP').hidden = !(principal && rsLast.patients);
+  if (!rsLast.patients && rsTab === 'P') rsSetTab('R');
+  $('rsPrint').hidden = role !== 'secretary';
+  $('rsVoice').hidden = !(role === 'principal' || role === 'doctor');
+  renderRsStats(); renderRsList();
+  if (rsLast.patients) renderRsPatients();
+}
+function renderRsStats(){
+  const all = rsActive(), today = todayLocal();
+  const c = {
+    today: all.filter(a => a.date === today).length,
+    upcoming: all.filter(a => a.date > today).length,
+    past: all.filter(a => a.date < today).length,
+    pending: all.filter(a => a.status !== 'Validé').length,
+    friday: all.filter(a => new Date(a.date + 'T12:00:00').getDay() === 5).length
+  };
+  $('rsStats').innerHTML = [['today', "Aujourd'hui"], ['upcoming', 'À venir'], ['past', 'Passés'], ['pending', 'En attente'], ['friday', 'Vendredis']]
+    .map(([k, l]) => '<div class="rs-stat"><b>' + c[k] + '</b><span>' + l + '</span></div>').join('');
+}
+function renderRsList(){
+  const role = rsLast.role, f = $('rsFilter').value, q = $('rsSearch').value.trim().toLowerCase();
+  let rows = rsActive();
+  if (role === 'secretary') rows = rows.filter(a => a.date === todayLocal());
+  rows = rows
+    .filter(a => f === 'all' || (f === 'pending' && a.status !== 'Validé') || (f === 'valid' && a.status === 'Validé'))
+    .filter(a => !q || String(a.name || '').toLowerCase().includes(q) || String(a.code || '').toLowerCase().includes(q));
+  rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const list = $('rsList'); list.innerHTML = '';
+  if (!rows.length){ list.innerHTML = '<p>Aucun rendez-vous.</p>'; return; }
+  let last = '';
+  rows.forEach(a => {
+    if (a.date !== last){ last = a.date; const h = document.createElement('div'); h.className = 'rs-day'; h.textContent = rsDayLabel(a.date); list.appendChild(h); }
+    list.appendChild(rsCardEl(a, role));
+  });
+}
+/* Messages envoyés au patient (WhatsApp) */
+function msgValidate(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' est confirmé. Merci d\'arriver 10 minutes avant l\'heure. À bientôt à la clinique Hope Road Hospital.'; }
+function msgReport(a){ return 'Bonjour ' + a.name + ', votre rendez-vous a été reporté au ' + dateFr(a.date) + ' à ' + a.time + '. Nous vous prions de nous excuser pour ce changement. Hope Road Hospital.'; }
+function msgOrient(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' a été orienté vers ' + (a.doctorName || 'un autre médecin') + ' de la clinique Hope Road Hospital.'; }
+function msgInform(a){ return 'Bonjour ' + a.name + ', message de la clinique Hope Road Hospital concernant votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + '.'; }
+function msgCancel(a){ return 'Bonjour ' + a.name + ', votre rendez-vous du ' + dateFr(a.date) + ' à ' + a.time + ' a été annulé. Pour reprendre rendez-vous, contactez la clinique. Hope Road Hospital.'; }
+function waMsg(a, text){ window.open('https://wa.me/' + String(a.tel).replace(/\D/g, '') + '?text=' + encodeURIComponent(text), '_blank'); }
+/* Exécute une action sur le serveur ; en cas de succès, ouvre le message WhatsApp prérempli. */
+async function rsDo(a, body, afterOk){
+  const r = await apiPost('rdv-action', rsBody(Object.assign({ id: a.id }, body)), rsBearer());
+  if (r.status !== 200){ toast(rdvErrorText(r)); if (r.status === 409) refreshRdvStaff(); return; }
+  toast('Enregistré ✅');
+  if (afterOk && r.data && r.data.appointment) afterOk(r.data.appointment);
+  refreshRdvStaff(); loadSlots();
+}
+function rsCardEl(a, role){
+  const principal = role === 'principal' || role === 'admin';
+  const canValid = principal || role === 'doctor';
+  const canResched = principal || role === 'doctor' || role === 'secretary';
+  const validated = a.status === 'Validé';
+  const card = document.createElement('div'); card.className = 'rs-card' + (validated ? ' ok' : '');
+  card.innerHTML = '<div class="rs-card-head"><div><span class="rs-time">' + escapeHtml(a.time) + '</span> — <strong>' + escapeHtml(a.name) + '</strong></div>' +
+    '<div class="rs-phone">+' + escapeHtml(a.tel) + '</div><span class="rs-chip ' + (validated ? 'ok' : 'wait') + '">' + (validated ? 'Validé' : 'En attente') + '</span></div>' +
+    '<div class="rs-sub">' + escapeHtml(a.service) + ' · ' + escapeHtml(a.mode) + '</div>' +
+    (a.note ? '<div class="rs-sub">Motif : ' + escapeHtml(a.note) + '</div>' : '') +
+    '<div class="rs-meta">Demandé le ' + escapeHtml(new Date(a.created).toLocaleString('fr-FR')) + ' · Réf. ' + escapeHtml(a.ref) + ' · Code Patient : ' + escapeHtml(a.code) + ' ✓ inscrite' +
+    (a.doctorName ? ' · Médecin : ' + escapeHtml(a.doctorName) : '') + '</div>';
+  const acts = document.createElement('div'); acts.className = 'rs-acts';
+  const btn = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls + ' small'; b.textContent = label; b.addEventListener('click', fn); acts.appendChild(b); return b; };
+  const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
+  if (canValid && !validated) btn('✔ Valider', 'primary', () => rsDo(a, { action: 'validate' }, (ap) => waMsg(ap, msgValidate(ap))));
+  if (canResched) btn('↻ Reporter', 'outline', () => { buildReport(); show(repBox); });
+  if (principal) btn('👨‍⚕️ Orienter', 'outline', () => { buildOrient(); show(oriBox); });
+  btn('💬 Informer', 'outline', () => waMsg(a, msgInform(a)));
+  if (principal) btn('✖ Annuler', 'outline', () => { if (confirm('Annuler ce rendez-vous ?')) rsDo(a, { action: 'cancel' }, (ap) => waMsg(ap, msgCancel(ap))); });
+  if (principal) btn('🗑', 'outline', () => { if (confirm('Supprimer définitivement ce rendez-vous ?')) rsDo(a, { action: 'delete' }); });
+  card.appendChild(acts);
+  // Panneau « Reporter »
+  const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = a.date;
+  const tSel = document.createElement('select');
+  const fillT = () => { const cur = tSel.value; tSel.innerHTML = ''; slotsFreeFor(dInp.value, a.id).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.replace(':', ' h '); tSel.appendChild(o); }); if (cur && [...tSel.options].some(o => o.value === cur)) tSel.value = cur; };
+  dInp.addEventListener('change', fillT);
+  function buildReport(){ dInp.value = a.date; fillT(); }
+  const okRep = document.createElement('button'); okRep.type = 'button'; okRep.className = 'btn primary small'; okRep.textContent = 'Enregistrer le report';
+  okRep.addEventListener('click', () => rsDo(a, { action: 'updateDate', date: dInp.value, time: tSel.value }, (ap) => waMsg(ap, msgReport(ap))));
+  const repBox = document.createElement('div'); repBox.dataset.k = 'rep';
+  repBox.append(document.createTextNode('Nouvelle date et heure : '), dInp, tSel, okRep);
+  // Panneau « Orienter »
+  const oSel = document.createElement('select'); oSel.className = 'orient-sel';
+  function buildOrient(){ oSel.innerHTML = ''; rsDoctors.forEach(d => { const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : ''); if (d.matricule === a.doctor) o.selected = true; oSel.appendChild(o); }); }
+  const okOri = document.createElement('button'); okOri.type = 'button'; okOri.className = 'btn primary small'; okOri.textContent = 'Orienter la patiente';
+  okOri.addEventListener('click', () => rsDo(a, { action: 'orient', doctor: oSel.value }, (ap) => waMsg(ap, msgOrient(ap))));
+  const oriBox = document.createElement('div'); oriBox.dataset.k = 'ori';
+  oriBox.append(document.createTextNode('Conseiller un autre médecin de la clinique : '), oSel, okOri);
+  // Un seul panneau ouvert à la fois : le bouton ouvre le panneau correspondant
+  const show = (box) => { panel.innerHTML = ''; panel.appendChild(box); panel.hidden = false; };
+  card.appendChild(panel);
+  return card;
+}
+function renderRsPatients(){
+  const q = $('rsPSearch').value.trim().toLowerCase();
+  const all = rsLast.patients || [];
+  const pats = all.slice().sort((a, b) => a.name.localeCompare(b.name))
+    .filter(p => !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || String(p.tel).includes(q));
+  $('rsPStats').innerHTML = '<div class="rs-stat"><b>' + all.length + '</b><span>Patients inscrits</span></div>' +
+    '<div class="rs-stat"><b>' + all.length + '</b><span>Auto-inscrits</span></div>' +
+    '<div class="rs-stat"><b>0</b><span>Ajoutés par l\'équipe</span></div>';
+  const body = $('rsPBody'); body.innerHTML = '';
+  pats.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (i + 1) + '</td><td><span class="rs-code">' + escapeHtml(p.code) + '</span></td><td>' + escapeHtml(p.name) + '</td><td>+' + escapeHtml(p.tel) + '</td><td>' +
+      escapeHtml(p.city || '—') + '</td><td>' + escapeHtml(p.birth ? new Date(p.birth + 'T12:00:00').toLocaleDateString('fr-FR') : '—') + '</td><td>' + escapeHtml(new Date(p.createdAt).toLocaleDateString('fr-FR')) + '</td>';
+    body.appendChild(tr);
+  });
+  if (!pats.length) body.innerHTML = '<tr><td colspan="7">Aucune patiente.</td></tr>';
+}
+$('rsTabR').addEventListener('click', () => { rsSetTab('R'); });
+$('rsTabP').addEventListener('click', () => { rsSetTab('P'); renderRsPatients(); });
+$('rsFilter').addEventListener('change', () => renderRsList());
+$('rsSearch').addEventListener('input', () => renderRsList());
+$('rsPSearch').addEventListener('input', () => renderRsPatients());
+$('rsBackAdmin').addEventListener('click', () => { closeRdvStaff(); $('adminOverlay').classList.add('open'); });
 
 /* ═══════════════ ESPACE PERSONNEL (connexion par matricule et code personnel) ═══════════════ */
 let staffSession = null;   /* { matricule, code, member } : en mémoire seulement, effacé à la fermeture de la page */
