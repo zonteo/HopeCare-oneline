@@ -316,8 +316,12 @@ h2.title{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.03em;line-height:
 .lb-close:hover{background:rgba(255,255,255,.24);transform:rotate(90deg)}
 
 /* ════════════════ CONTACT ════════════════ */
-.contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start}
-.c-info{display:flex;flex-direction:column;gap:18px;margin-top:32px}
+.contact-grid{display:grid;grid-template-columns:1fr;gap:36px;align-items:start}
+.contact-grid>.form-card{width:100%}
+.contact-coord-title{font-size:1.15rem;font-weight:800;color:#000;margin:28px 0 14px;text-align:left}
+.c-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:0}
+.c-line{background:#fff;border:1.5px solid #6cc3b9;border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(15,159,147,.12);display:flex;gap:14px;align-items:flex-start;text-align:left}
+@media(max-width:880px){.c-info{grid-template-columns:1fr}}
 .c-line{display:flex;gap:16px;align-items:flex-start}
 .c-line .ico{width:46px;height:46px;flex-shrink:0;border-radius:13px;display:grid;place-items:center;background:var(--teal-50);border:1px solid var(--teal-100);color:var(--teal-700)}
 .c-line .ico svg{width:20px;height:20px}
@@ -1102,9 +1106,59 @@ input,select,textarea,label,.f-field label{color:#000}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{border:1.5px solid #6cc3b9!important;border-radius:10px!important;box-shadow:0 2px 8px rgba(15,159,147,.14)!important;transition:border-color .2s,box-shadow .2s}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,select:focus,textarea:focus{border-color:#0f9f93!important;box-shadow:0 0 0 3px rgba(15,159,147,.18),0 6px 16px rgba(15,159,147,.18)!important;outline:none}
 input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18px;box-shadow:0 2px 6px rgba(15,159,147,.28);border-radius:5px;cursor:pointer}
+/* ── Hauteur des champs adaptée à la taille du texte (ordinateur) ── */
+@media(min-width:900px){
+  .f-field input,.f-field select{padding:8px 12px;font-size:.95rem;line-height:1.3;border-radius:9px}
+  .f-field textarea{min-height:84px;padding:8px 12px;font-size:.95rem;line-height:1.4}
+  .admin-field input,.admin-field select{padding:7px 11px;font-size:.88rem;line-height:1.3}
+  .admin-field textarea{min-height:60px;padding:8px 11px}
+  .rv-tools select,.rv-tools input,.rv-panel input,.rv-panel select{padding:6px 10px;font-size:.86rem}
+}
+/* ── Hauteurs réduites : champs, boutons et questions fréquentes (ordinateur) ── */
+@media(min-width:900px){
+  .f-field input,.f-field select{padding:6px 11px;font-size:.92rem;line-height:1.25}
+  .f-field textarea{min-height:70px;padding:6px 11px;font-size:.92rem}
+  .admin-field input,.admin-field select{padding:5px 10px}
+  .btn{padding:8px 18px;font-size:.9rem;line-height:1.2}
+  .btn.small{padding:5px 12px;font-size:.82rem}
+  .faq{gap:8px}
+  .faq-item{padding:2px 18px}
+  .faq-item summary{padding:9px 0;font-size:.95rem}
+  .faq-item p{padding:0 0 10px;font-size:.9rem;line-height:1.5}
+}
+/* ── Questions fréquentes : case réduite à la question, elle s'agrandit au clic ── */
+@media(min-width:900px){
+  .faq-item{padding:0 16px;border-radius:12px}
+  .faq-item summary{padding:7px 0;font-size:.93rem;line-height:1.35;align-items:center}
+  .faq-item summary::after{font-size:1.2rem}
+  .faq-item[open]{padding-bottom:6px}
+  .faq-item p{padding:0 0 8px;margin:0}
+}
 /* ── L'attribut hidden doit toujours cacher l'élément (même sur un bouton .btn) ── */
 [hidden]{display:none!important}
 
+/* ── Accès discrets du personnel (pied de page) ── */
+.staff-link{font-size:.8rem;color:#6b7f7d!important;opacity:.75;text-decoration:none}
+.staff-link:hover{opacity:1;text-decoration:underline}
+/* ── Espace médecin / secrétariat ── */
+.orient-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.orient-row>div{flex:1;min-width:220px}
+.orient-sel{min-width:220px;max-width:100%}
+.move-panel{width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f7fbfa}
+.move-panel input,.move-panel select{width:auto;min-width:150px}
+.staff-rdv{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.staff-rdv table,#printArea table{width:100%;border-collapse:collapse;font-size:.86rem}
+.staff-rdv th,.staff-rdv td{border:1px solid #cfe3e0;padding:6px 8px;text-align:left;vertical-align:top}
+.staff-rdv th{background:#eaf7f5}
+#stRdvTools{margin-bottom:10px;gap:12px;align-items:center}
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:14px;color:#000;background:#fff}
+  #printArea table{font-size:11px}
+  #printArea th,#printArea td{border:1px solid #000;padding:5px;text-align:left;color:#000}
+}
 /* ── Espace personnel ── */
 .staff-space-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 22px}
 .staff-space-row span{font-size:.88rem;color:var(--muted)}
@@ -1246,7 +1300,6 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
 <!-- ══════════ PERSONNEL ══════════ -->
 <section class="section alt" id="personnel">
   <div class="wrap">
-    <div class="staff-space-row"><button class="btn primary small" id="staffOpen" type="button">🔐 Espace personnel</button><span>Réservé aux membres du personnel ayant un code d'accès.</span></div>
     <div class="section-head reveal">
       <div>
         <div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 0 1 4 5.5"/></svg>Notre personnel</div>
@@ -1432,6 +1485,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
         <div class="eyebrow"><svg class="eyebrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Contact</div>
         <h2 class="title">Une question ? Parlons-en.</h2>
         <p class="lead" id="contactLead"></p>
+        <h3 class="contact-coord-title">Coordonnées</h3>
         <div class="c-info" id="contactInfo"></div>
       </div>
       <div class="form-card reveal">
@@ -1443,17 +1497,6 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
           <div class="form-row">
             <div class="f-field"><label for="cf-mail">E-mail</label><input id="cf-mail" type="email" placeholder="camille@exemple.fr" required /></div>
             <div class="f-field"><label for="cf-phone">Téléphone</label><input id="cf-phone" type="tel" placeholder="06 12 34 56 78" /></div>
-          </div>
-          <div class="f-field">
-            <label for="cf-subject">Objet de la demande</label>
-            <select id="cf-subject">
-              <option>Prendre un rendez-vous gynécologique</option>
-              <option>Question sur la téléconsultation</option>
-              <option>Suivi de grossesse</option>
-              <option>Demande de dossier médical</option>
-              <option>Espace professionnel de santé</option>
-              <option>Autre</option>
-            </select>
           </div>
           <div class="f-field"><label for="cf-msg">Votre message</label><textarea id="cf-msg" placeholder="Décrivez votre demande…" required></textarea></div>
           <button type="submit" class="btn primary">Envoyer le message</button>
@@ -1722,7 +1765,8 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
             <div class="admin-field"><label>E-mail</label><input id="id-email" /></div>
           </div>
           <div class="admin-field"><label>Missions / description</label><textarea id="id-desc"></textarea></div>
-          <div class="admin-field"><label for="id-code">Code d'accès personnel (6 chiffres)</label><div class="pa-row"><input id="id-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
+          <div class="admin-field"><label for="id-code">Code d'accès personnel</label><div class="pa-row"><input id="id-code" type="password" autocomplete="new-password" placeholder="6 caractères min., lettres et chiffres" /><button class="btn outline small" id="idSetCode" type="button">Définir le code</button></div><small class="admin-hint">Au moins 6 caractères, avec des lettres et des chiffres. Le membre utilise ce code avec son matricule dans l'Espace personnel. Enregistrez d'abord la fiche et publiez-la.</small></div>
+          <div class="admin-field"><label>Signalements du personnel</label><div class="pa-row"><button class="btn outline small" id="staffReportsRefresh" type="button">Actualiser la liste</button></div><div id="staffReportsList"></div></div>
           <div class="id-actions">
             <button class="btn primary small" id="idSave" type="button">Enregistrer la fiche</button>
             <button class="btn outline small" id="idPdf" type="button">Fiche PDF</button>
@@ -1804,7 +1848,7 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
       <div class="admin-panel" id="panel-rdv">
         <div class="admin-card"><div class="admin-card-head"><h3>Rendez-vous</h3><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" id="rdvOpenAdmin" type="button">Ouvrir la liste</button><button class="btn outline small" id="patOpenAdmin" type="button">Base des patients</button></span></div>
           <p style="font-size:.9rem;color:var(--muted);margin-bottom:14px">Les rendez-vous sont enregistrés sur le site, dans le navigateur de l'appareil utilisé. Le bouton « Visualiser mes rendez-vous » (section Rendez-vous) les affiche après saisie du mot de passe.</p>
-          <label style="display:flex;gap:10px;align-items:flex-start;font-size:.88rem"><input type="checkbox" id="rdvDevice" style="margin-top:3px" /><span>Appareil du Docteur : annoncer à voix haute les rendez-vous du jour à chaque ouverture du site.</span></label></div>
+          <label style="display:none"><input type="checkbox" id="rdvDevice" style="margin-top:3px" /><span>Appareil du Docteur : annoncer à voix haute les rendez-vous du jour à chaque ouverture du site.</span></label></div>
       </div>
       <div class="admin-panel" id="panel-photoclinique">
         <div class="admin-card"><div class="admin-card-head"><h3>Photo de la clinique (accueil)</h3></div>
@@ -1899,14 +1943,13 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
   </div>
 </div>
 
-<div class="doc-banner" id="docBanner" hidden><div class="doc-b-head"><strong id="docTitle">📅 Rendez-vous du jour</strong><span><button type="button" id="docSpeak">🔊 Écouter</button><button type="button" id="docClose" aria-label="Fermer">✕</button></span></div><div id="docList"></div></div>
 <div class="acc-modal" id="staffModal" role="dialog" aria-modal="true" aria-label="Espace personnel"><div class="acc-box staff-box">
   <button type="button" class="acc-x" id="staffClose" aria-label="Fermer">✕</button>
   <div id="staffLogin">
-    <h3>Espace personnel</h3>
-    <p class="admin-sub">Connectez-vous avec votre matricule et votre code d'accès personnel pour actualiser vos informations.</p>
+    <h3 id="staffLoginTitle">Espace personnel</h3>
+    <p class="admin-sub">Connectez-vous avec votre matricule et votre code d'accès personnel.</p>
     <div class="f-field"><label for="stMat">Matricule</label><input id="stMat" autocomplete="off" /></div>
-    <div class="f-field"><label for="stCode">Code d'accès (6 chiffres)</label><input id="stCode" type="password" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+    <div class="f-field"><label for="stCode">Code d'accès personnel</label><input id="stCode" type="password" autocomplete="off" /></div>
     <button type="button" class="btn primary" id="stLogin" style="width:100%">Se connecter</button>
   </div>
   <div id="staffForm" hidden>
@@ -1929,12 +1972,20 @@ input[type=checkbox],input[type=radio]{accent-color:#0f9f93;width:18px;height:18
     <div class="f-field"><label for="st-desc">Missions / description</label><textarea id="st-desc"></textarea></div>
     <div class="f-field"><label>Photo</label><div id="st-photo"></div></div>
     <div class="id-actions">
-      <button class="btn primary small" id="stSave" type="button">Enregistrer mes informations</button>
+      <button class="btn primary small" id="stPdf" type="button">📄 Télécharger ma fiche (PDF)</button>
       <button class="btn outline small" id="stLogout" type="button">Se déconnecter</button>
     </div>
-    <p class="admin-hint">Le nom, la fonction, le matricule, le statut et la date d'embauche sont gérés par l'administration.</p>
+    <p class="admin-hint">Votre fiche est en lecture seule. Si une information est fausse, signalez-la ci-dessous : l'administration la corrigera.</p>
+    <div id="staffRdv" class="staff-rdv" hidden>
+      <h3 id="stRdvTitle">Rendez-vous</h3>
+      <div class="pa-row" id="stRdvTools"><label id="stDayLabel" hidden>Jour <input type="date" id="stDay" /></label><button class="btn primary small" id="stPrint" type="button" hidden>🖨️ Imprimer la liste du jour</button><button class="btn outline small" id="stVoice" type="button" hidden>🔊 Annoncer mes rendez-vous du jour</button></div>
+      <div id="stRdvList"></div>
+    </div>
+    <div class="f-field"><label for="stReport">Signaler une erreur sur ma fiche</label><textarea id="stReport" placeholder="Décrivez l'erreur (ex. : téléphone incorrect, date de naissance inversée)"></textarea></div>
+    <div class="id-actions"><button class="btn outline small" id="stReportSend" type="button">Envoyer le signalement</button></div>
   </div>
 </div></div>
+<div id="printArea" aria-hidden="true"></div>
 <div class="acc-modal" id="rdvModal" role="dialog" aria-modal="true" aria-label="Mes rendez-vous"><div class="acc-box rv-box">
   <button type="button" class="acc-x" id="rvClose" aria-label="Fermer">✕</button>
   <div id="rvGate"><h3 style="margin-bottom:6px">Mes rendez-vous</h3><p style="color:var(--muted);font-size:.9rem;margin-bottom:16px">Saisissez le mot de passe du Docteur ou de l'administrateur.</p>
@@ -2124,11 +2175,11 @@ const DEFAULT_DATA = {
   contact: {
     lead: "Notre équipe vous répond du lundi au samedi. Pour une urgence gynécologique, appelez directement notre ligne dédiée.",
     items: [
-      { icon: 'phone', k: 'Téléphone', v: '01 84 22 90 00', small: 'Urgences 24/7 · 01 84 22 90 09' },
-      { icon: 'mail', k: 'E-mail', v: 'contact@hopecare-connect.fr', small: 'Réponse sous 24 h ouvrées' },
-      { icon: 'pin', k: 'Adresse', v: '14 avenue des Tilleuls, 75012 Paris', small: 'Métro 8 — Montgallet · Parking visiteurs' }
+      { icon: 'phone', k: 'Téléphone', v: '0707294848', small: 'Urgences 24/7 · 0707294848' },
+      { icon: 'mail', k: 'E-mail', v: 'drdohmathurin@gmail.com', small: 'Réponse sous 24 h ouvrées' },
+      { icon: 'pin', k: 'Adresse', v: 'Carrefour II PLATEAUX, ABIDJAN', small: "Juste derrière la Pharmacie L'EMMANUEL" }
     ],
-    map: { lat: '48.8449', lon: '2.3875' }
+    map: { lat: '5.3200', lon: '-4.0200' }
   },
   footer: {
     about: "Une clinique de gynécologie et de soins divers à Paris, et une plateforme de téléconsultation ouverte 24 h/24 pour rapprocher soignants et patientes.",
@@ -2535,7 +2586,7 @@ $('contactForm').addEventListener('submit', (e) => {
   const to = mailItem && /\S+@\S+/.test(mailItem.v) ? mailItem.v.trim() : '';
   if (!to){ toast('Adresse e-mail de la clinique non configurée (Administration → Contact).'); return; }
   const body = `${msg}\n\n— ${first} ${last}\nE-mail : ${mail}\nTéléphone : ${$('cf-phone').value.trim() || 'non renseigné'}`;
-  window.location.href = `mailto:${to}?subject=${encodeURIComponent('[Hope Road Hospital] ' + $('cf-subject').value)}&body=${encodeURIComponent(body)}`;
+  window.location.href = `mailto:${to}?subject=${encodeURIComponent('[Hope Road Hospital] Message du site')}&body=${encodeURIComponent(body)}`;
   toast(`Merci ${first} ! Votre application e-mail s'ouvre : envoyez le message pour finaliser.`);
   e.target.reset();
 });
@@ -3405,7 +3456,6 @@ $('accGuestBtn').addEventListener('click', () => {
 let staffSession = null;   /* { matricule, code, member } : en mémoire seulement, effacé à la fermeture de la page */
 let stPhoto = '';
 const staffKey = m => String(m || '').trim().toUpperCase();
-const STAFF_TEXT_FIELDS = ['tel', 'email', 'diplome', 'ordre', 'naissance', 'lieu'];
 async function staffPost(path, body){
   try {
     const res = await fetch(`${CLOUD_CONFIG.BASE_URL}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -3414,22 +3464,183 @@ async function staffPost(path, body){
   } catch(e){ return { status: 0, data: {} }; }
 }
 function showStaffLogin(){ $('staffForm').hidden = true; $('staffLogin').hidden = false; }
-function openStaff(){
+function openStaff(role){
   $('staffModal').classList.add('open');
+  $('staffLoginTitle').textContent = role === 'doctor' ? 'Espace médecin' : (role === 'secretary' ? 'Secrétariat' : 'Mon espace personnel');
   if (staffSession) showStaffForm(); else { showStaffLogin(); setTimeout(() => $('stMat').focus(), 50); }
 }
-function closeStaff(){ $('staffModal').classList.remove('open'); $('stCode').value = ''; }
+function closeStaff(){ $('staffModal').classList.remove('open'); $('stCode').value = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+const byDateTime = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+function staffRole(m){
+  const r = m.role || '';
+  if (/docteur|médecin|medecin|gynéc|gynec|sage/i.test(r) || /^dr\.?\s/i.test(m.name || '')) return 'doctor';
+  if (/secrétaire|secretaire|secrétariat|secretariat/i.test(r)) return 'secretary';
+  return 'other';
+}
+function doctorLabel(mat, fallback){
+  const p = staffDoctors().find(x => staffKey(x.matricule) === staffKey(mat));
+  return p ? p.name : (fallback || '—');
+}
+function rdvTableHtml(rows){
+  const head = '<tr><th>Date</th><th>Heure</th><th>Patiente</th><th>Téléphone</th><th>Service</th><th>Type</th><th>Médecin</th><th>Motif</th></tr>';
+  const body = rows.map(r => '<tr><td>' + escapeHtml(dateFr(r.date)) + '</td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.name) +
+    '</td><td>+' + escapeHtml(r.tel) + '</td><td>' + escapeHtml(r.service) + '</td><td>' + escapeHtml(r.mode) + '</td><td>' +
+    escapeHtml(doctorLabel(r.doctor, r.doctorName)) + '</td><td>' + escapeHtml(r.note || '') + '</td></tr>').join('');
+  return '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+}
+function isPrincipal(m){ return /principal/i.test(m.role || ''); }
+function staffRowsFor(role, m, day){
+  const live = getRdv().filter(r => r.status !== 'Annulé');
+  // Médecin orienté (non principal) : seulement les rendez-vous qui lui ont été orientés
+  if (role === 'doctor' && !isPrincipal(m)) return live.filter(r => staffKey(r.doctor) === staffKey(m.matricule)).sort(byDateTime);
+  // Médecin principal (jour choisi) et secrétaire (aujourd'hui)
+  return live.filter(r => r.date === day).sort(byDateTime);
+}
+/* Liste du médecin principal : chaque rendez-vous peut être orienté vers un autre médecin. */
+function orientListEl(rows){
+  const frag = document.createElement('div');
+  const docs = staffDoctors();
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'orient-row';
+    row.innerHTML = '<div><strong>' + escapeHtml(dateFr(r.date)) + ' · ' + escapeHtml(r.time) + ' — ' + escapeHtml(r.name) + '</strong><br>' +
+      '<small>+' + escapeHtml(r.tel) + ' · ' + escapeHtml(r.service) + ' · ' + escapeHtml(r.mode) + (r.note ? ' · Motif : ' + escapeHtml(r.note) : '') + '</small><br>' +
+      '<small>Médecin actuel : ' + escapeHtml(doctorLabel(r.doctor, r.doctorName)) + '</small></div>';
+    const sel = document.createElement('select'); sel.className = 'orient-sel';
+    docs.forEach(d => {
+      const o = document.createElement('option'); o.value = d.matricule; o.textContent = d.name + (d.role ? ' — ' + d.role : '');
+      if (staffKey(d.matricule) === staffKey(r.doctor)) o.selected = true;
+      sel.appendChild(o);
+    });
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn outline small'; btn.textContent = 'Orienter';
+    btn.addEventListener('click', () => orientRdv(r.id, sel.value));
+    row.append(sel, btn); frag.appendChild(row);
+  });
+  return frag;
+}
+/* Secrétariat : modifier la date et l'heure d'un rendez-vous. */
+function slotsFreeFor(date, selfId){
+  const taken = new Set(getRdv().filter(x => x.id !== selfId && x.date === date && x.status !== 'Annulé').map(x => x.time));
+  const now = new Date(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  return SLOTS.filter(t => !taken.has(t) && !(date === todayLocal() && t <= hm));
+}
+function secretaryListEl(rows){
+  const frag = document.createElement('div');
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'orient-row';
+    row.innerHTML = '<div><strong>' + escapeHtml(dateFr(r.date)) + ' · ' + escapeHtml(r.time) + ' — ' + escapeHtml(r.name) + '</strong><br>' +
+      '<small>+' + escapeHtml(r.tel) + ' · ' + escapeHtml(r.service) + ' · ' + escapeHtml(r.mode) + (r.note ? ' · Motif : ' + escapeHtml(r.note) : '') + '</small><br>' +
+      '<small>Médecin : ' + escapeHtml(doctorLabel(r.doctor, r.doctorName)) + (r.modified ? ' · Date modifiée par le secrétariat' : '') + '</small></div>';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn outline small'; edit.textContent = '✏️ Modifier la date';
+    const panel = document.createElement('div'); panel.className = 'move-panel'; panel.hidden = true;
+    const dInp = document.createElement('input'); dInp.type = 'date'; dInp.min = todayLocal(); dInp.value = r.date;
+    const tSel = document.createElement('select');
+    const fillTimes = () => {
+      const cur = tSel.value; tSel.innerHTML = '';
+      slotsFreeFor(dInp.value, r.id).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.replace(':', ' h '); tSel.appendChild(o); });
+      if (cur && [...tSel.options].some(o => o.value === cur)) tSel.value = cur;
+    };
+    dInp.addEventListener('change', fillTimes);
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary small'; ok.textContent = 'Enregistrer la nouvelle date';
+    const wa = document.createElement('button'); wa.type = 'button'; wa.className = 'btn outline small'; wa.textContent = '📲 Envoyer la nouvelle date sur WhatsApp'; wa.hidden = true;
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn outline small'; cancel.textContent = 'Annuler';
+    panel.append(h('span', '', 'Nouvelle date : '), dInp, h('span', '', ' Heure : '), tSel, ok, cancel, wa);
+    edit.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden){ dInp.value = r.date; fillTimes(); } });
+    cancel.addEventListener('click', () => { panel.hidden = true; });
+    ok.addEventListener('click', () => {
+      const d = dInp.value, t = tSel.value;
+      if (!d || !t){ toast('Choisissez une date et une heure libres.'); return; }
+      const list = getRdv(), x = list.find(y => y.id === r.id); if (!x) return;
+      if (list.some(y => y.id !== r.id && y.date === d && y.time === t && y.status !== 'Annulé')){ toast('Ce créneau vient d\'être pris.'); fillTimes(); return; }
+      x.date = d; x.time = t; x.modified = new Date().toISOString(); x.modifiedBy = 'secrétariat';
+      setRdv(list);
+      if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', x);
+      toast(d === todayLocal() ? 'Date modifiée ✅' : 'Date modifiée ✅ — ce rendez-vous n\'apparaît plus dans la liste du jour.');
+      wa.hidden = false; panel.hidden = true; renderStaffRdv();
+    });
+    wa.addEventListener('click', () => {
+      const text = ['🔄 Nouvelle date de votre rendez-vous — Hope Road Hospital', '', 'Référence : ' + r.ref, 'Code patient : ' + r.code,
+        'Nouvelle date : ' + dateFr(r.date), 'Nouvelle heure : ' + r.time, 'Service : ' + r.service, 'Type de consultation : ' + r.mode].join('\n');
+      window.open('https://wa.me/' + waPatient(r.tel) + '?text=' + encodeURIComponent(text), '_blank');
+    });
+    row.append(edit); row.appendChild(panel);
+    frag.appendChild(row);
+  });
+  return frag;
+}
+function orientRdv(id, mat){
+  const list = getRdv(), r = list.find(x => x.id === id); if (!r) return;
+  const d = staffDoctors().find(x => staffKey(x.matricule) === staffKey(mat)); if (!d) return;
+  r.doctor = d.matricule; r.doctorName = d.name; r.oriented = new Date().toISOString();
+  setRdv(list);
+  if (Cloud.on() && !Cloud.authed) Cloud.submit('rdv', 'id', r);
+  toast('Rendez-vous orienté vers ' + d.name + ' ✅');
+  renderStaffRdv();
+}
+/* Texte de l'annonce vocale : uniquement les rendez-vous du jour orientés vers ce médecin. */
+function staffVoiceText(m){
+  const today = todayLocal();
+  const rows = getRdv().filter(r => r.status !== 'Annulé' && r.date === today && staffKey(r.doctor) === staffKey(m.matricule)).sort(byDateTime);
+  return rows.length
+    ? 'Bonjour Docteur. Vous avez ' + rows.length + ' rendez-vous aujourd\'hui. ' + rows.map(r => 'À ' + sayTime(r.time) + ', ' + r.name + ', ' + r.service + '.').join(' ')
+    : 'Bonjour Docteur. Aucun rendez-vous ne vous est orienté aujourd\'hui.';
+}
+$('stVoice').addEventListener('click', () => { if (!staffSession) return; rdvSpoken = false; rdvText = staffVoiceText(staffSession.member); speakRdv(); });
+function renderStaffRdv(){
+  const m = staffSession.member, role = staffRole(m), box = $('staffRdv');
+  box.hidden = role === 'other';
+  if (role === 'other') return;
+  const principal = role === 'doctor' && isPrincipal(m);
+  const secretary = role === 'secretary';
+  $('stRdvTitle').textContent = principal ? 'Rendez-vous à orienter' : (secretary ? 'Rendez-vous du jour à remettre au médecin' : 'Rendez-vous qui me sont orientés');
+  $('stDayLabel').hidden = !principal;           // seul le médecin principal choisit un autre jour (la secrétaire modifie les dates des rendez-vous)
+  $('stPrint').hidden = !secretary;              // la secrétaire imprime la liste du jour
+  $('stVoice').hidden = role !== 'doctor';       // annonce vocale : uniquement dans la page du médecin
+  if (!$('stDay').value) $('stDay').value = todayLocal();
+  const day = secretary ? todayLocal() : $('stDay').value;
+  const rows = staffRowsFor(role, m, day);
+  const list = $('stRdvList'); list.innerHTML = '';
+  if (!rows.length){
+    list.innerHTML = '<p>' + (role === 'doctor' && !principal ? 'Aucun rendez-vous ne vous a encore été orienté.' : 'Aucun rendez-vous pour ce jour.') + '</p>';
+    return;
+  }
+  if (principal) list.appendChild(orientListEl(rows));
+  else if (secretary) list.appendChild(secretaryListEl(rows));
+  else list.innerHTML = rdvTableHtml(rows);
+}
+$('stDay').addEventListener('change', () => { if (staffSession) renderStaffRdv(); });
+$('stPrint').addEventListener('click', () => {
+  const day = todayLocal();
+  const rows = staffRowsFor('secretary', staffSession.member, day);
+  $('printArea').innerHTML = '<h2>Hope Road Hospital — Rendez-vous du ' + escapeHtml(dateFr(day)) + '</h2>' +
+    (rows.length ? rdvTableHtml(rows) : '<p>Aucun rendez-vous pour ce jour.</p>');
+  window.print();
+});
+
 function showStaffForm(){
   const m = staffSession.member;
   $('staffLogin').hidden = true; $('staffForm').hidden = false;
   $('stWho').textContent = 'Bonjour ' + (m.name || '') + '. Vous pouvez actualiser les champs modifiables.';
   $('st-nom').value = m.name || ''; $('st-matricule').value = m.matricule || ''; $('st-fonction').value = m.role || '';
   $('st-sexe').value = m.sexe || ''; $('st-statut').value = m.statut || ''; $('st-embauche').value = m.embauche || '';
-  STAFF_TEXT_FIELDS.forEach(k => { $('st-' + k).value = m[k] || ''; });
-  $('st-desc').value = m.desc || ''; stPhoto = m.photo || '';
-  createPhotoUploader($('st-photo'), stPhoto, url => { stPhoto = url; });
+  ['tel', 'email', 'diplome', 'ordre', 'naissance', 'lieu'].forEach(k => { $('st-' + k).value = m[k] || ''; });
+  $('st-desc').value = m.desc || '';
+  $('staffForm').querySelectorAll('input, textarea').forEach(el => { if (el.id !== 'stReport') el.readOnly = true; });
+  const ph = $('st-photo'); ph.innerHTML = '';
+  if (m.photo){ const img = new Image(); img.src = m.photo; img.alt = 'Photo'; img.className = 'pt-photo-img'; ph.append(img); }
+  else ph.textContent = 'Aucune photo enregistrée.';
+  renderStaffRdv();
 }
-$('staffOpen').addEventListener('click', openStaff);
+/* Lien « Espace personnel » dans la colonne Professionnels du pied de page (recréé après chaque mise à jour). */
+function ensureStaffFooterLink(){
+  const ul = $('footerCol3');
+  if (!ul || $('staffFooterLink')) return;
+  [['doctor', '🩺 Espace médecin', 'staffFooterLink'], ['secretary', '🗂️ Secrétariat', 'staffFooterSec'], ['other', '👤 Mon espace personnel', 'staffFooterPerso']].forEach(([role, label, id]) => {
+    const li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#'; a.id = id; a.className = 'staff-link'; a.textContent = label;
+    a.addEventListener('click', e => { e.preventDefault(); openStaff(role); });
+    li.appendChild(a); ul.appendChild(li);
+  });
+}
 $('staffClose').addEventListener('click', closeStaff);
 $('staffModal').addEventListener('click', e => { if (e.target === $('staffModal')) closeStaff(); });
 $('stMat').addEventListener('keydown', e => { if (e.key === 'Enter') $('stCode').focus(); });
@@ -3443,33 +3654,56 @@ $('stLogin').addEventListener('click', async () => {
   else if (r.status === 404) toast('Fiche introuvable. Contactez l\'administration.');
   else toast('Serveur indisponible. Réessayez plus tard.');
 });
-$('stSave').addEventListener('click', async () => {
-  const changes = {};
-  STAFF_TEXT_FIELDS.forEach(k => { changes[k] = $('st-' + k).value.trim(); });
-  changes.desc = $('st-desc').value.trim(); changes.photo = stPhoto || '';
-  const r = await staffPost('staff-update', { matricule: staffSession.matricule, code: staffSession.code, changes });
-  if (r.status === 200){
-    staffSession.member = r.data.member; updateLocalMember(staffSession.matricule, r.data.member);
-    toast('Vos informations sont enregistrées ✅');
-  }
+$('stPdf').addEventListener('click', async () => {
+  const m = staffSession.member;
+  const svc = (DATA.personnel.services || []).find(sv => (sv.staff || []).some(p => staffKey(p.matricule) === staffKey(m.matricule)));
+  const r = {
+    p: { photo: m.photo || '', desc: m.desc || '' }, mat: m.matricule || '—', nom: m.name || '—', sexe: m.sexe || '—',
+    fonction: m.role || '—', service: svc ? svc.name : '—', diplome: m.diplome || '—', ordre: m.ordre || '—',
+    tel: m.tel || '—', email: m.email || '—', statut: m.statut || '—', naissance: idFmtDate(m.naissance) || '—',
+    lieu: m.lieu || '—', embauche: idFmtDate(m.embauche) || '—', desc: m.desc || ''
+  };
+  try { await idPdfFiche(r); } catch(e){ toast('PDF impossible : vérifiez la connexion internet.'); }
+});
+$('stReportSend').addEventListener('click', async () => {
+  const message = $('stReport').value.trim();
+  if (message.length < 3){ toast('Décrivez l\'erreur avant d\'envoyer.'); return; }
+  const r = await staffPost('staff-report', { matricule: staffSession.matricule, code: staffSession.code, message });
+  if (r.status === 200){ $('stReport').value = ''; toast('Signalement envoyé à l\'administration ✅'); }
   else if (r.status === 401){ staffSession = null; showStaffLogin(); toast('Session expirée. Reconnectez-vous.'); }
-  else if (r.status === 413) toast('Photo trop lourde : choisissez une image plus petite.');
-  else toast('Enregistrement impossible. Réessayez.');
+  else toast('Envoi impossible. Réessayez.');
 });
 $('stLogout').addEventListener('click', () => { staffSession = null; showStaffLogin(); });
-/* Copie locale de la fiche pour un affichage immédiat (le serveur a déjà enregistré la modification). */
-function updateLocalMember(mat, fields){
-  for (const svc of (DATA.personnel.services || [])) for (const p of (svc.staff || [])){
-    if (staffKey(p.matricule) === staffKey(mat)) Object.assign(p, fields);
+/* Signalements envoyés par le personnel (administrateur). */
+async function loadStaffReports(){
+  const token = getSyncToken(true); if (!token) return;
+  const list = $('staffReportsList'); list.innerHTML = '<small>Chargement…</small>';
+  let res = null;
+  try { res = await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-reports`, { headers: { 'Authorization': 'Bearer ' + token } }); } catch(e){}
+  if (!res || !res.ok){
+    if (res && res.status === 401) forgetSyncToken();
+    list.innerHTML = '<small>Impossible de charger les signalements.</small>'; return;
   }
-  try { saveLocalData(DATA); } catch(e){}
-  renderSite();
+  const reps = (await res.json()).reports || [];
+  list.innerHTML = '';
+  if (!reps.length){ list.innerHTML = '<small>Aucun signalement.</small>'; return; }
+  reps.forEach(rep => {
+    const div = document.createElement('div'); div.className = 'admin-item';
+    div.innerHTML = `<strong>${escapeHtml(rep.name || rep.matricule)}</strong> <small>(${escapeHtml(rep.matricule)} · ${escapeHtml(new Date(rep.createdAt).toLocaleString('fr-FR'))})</small><p>${escapeHtml(rep.message)}</p><button class="btn outline small" type="button">Marquer comme traité</button>`;
+    div.querySelector('button').addEventListener('click', async () => {
+      await fetch(`${CLOUD_CONFIG.BASE_URL}/staff-report-delete`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ id: rep.id }) }).catch(() => {});
+      loadStaffReports();
+    });
+    list.appendChild(div);
+  });
 }
+$('staffReportsRefresh').addEventListener('click', loadStaffReports);
+
 /* Définir le code d'accès personnel d'un membre (administrateur). */
 $('idSetCode').addEventListener('click', async () => {
   const mat = $('id-matricule').value.trim(), code = $('id-code').value.trim();
   if (!mat){ toast('Saisissez le matricule du membre.'); return; }
-  if (!/^\d{6}$/.test(code)){ toast('Le code d\'accès doit contenir 6 chiffres.'); return; }
+  if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{6,32}$/.test(code)){ toast('Le code doit contenir au moins 6 caractères, avec des lettres et des chiffres (sans espace).'); return; }
   const token = getSyncToken(true);
   if (!token) return;
   let res = null;
@@ -3647,6 +3881,21 @@ function clearBookingPatient(){
 })();
 $('rd-code').addEventListener('input', lookupBookingPatient);
 
+/* Médecins enregistrés dans la base du personnel (rôle médical). */
+function staffDoctors(){
+  const out = [];
+  (DATA.personnel.services || []).forEach(svc => (svc.staff || []).forEach(p => {
+    if (!p.matricule) return;
+    if (/docteur|médecin|medecin|gynéc|gynec|sage/i.test(p.role || '') || /^dr\.?\s/i.test(p.name || '')) out.push(p);
+  }));
+  return out;
+}
+/* Le médecin principal reçoit les nouveaux rendez-vous et les oriente vers les autres médecins.
+   Sa fiche doit porter la fonction « Médecin principal » ; à défaut, le premier médecin de la liste. */
+function principalDoctor(){
+  const docs = staffDoctors();
+  return docs.find(p => /principal/i.test(p.role || '')) || docs[0] || null;
+}
 function bookingCode(){
   const raw = $('rd-code').value.trim().toUpperCase().replace(/\s+/g, '');
   if (!raw || raw === 'HC-') return '';
@@ -3688,6 +3937,7 @@ $('rd-code').addEventListener('input', refreshMyBookings);
 $('rd-pin').addEventListener('input', refreshMyBookings);
 /* Espace patient : inscription (par défaut) ou page de rendez-vous (#rdv). */
 function applyPatientMode(){
+  ensureStaffFooterLink();
   const grid = document.querySelector('#patient .pr-grid');
   if (!grid) return;
   grid.classList.toggle('mode-rdv', location.hash === '#rdv');
@@ -3738,6 +3988,9 @@ $('rdvSend').addEventListener('click', async () => {
   if (!date || dayDiff(date) < 0){ toast('Choisissez une date à venir.'); return; }
   if (!time){ toast('Choisissez une heure.'); return; }
   if (!$('rd-ok').checked){ toast('Veuillez accepter l\'utilisation de vos informations pour continuer.'); return; }
+  const principal = principalDoctor();
+  if (!principal){ toast('Aucun médecin principal n\'est enregistré dans la base du personnel.'); return; }
+  const docMat = principal.matricule, docName = principal.name;
   const list = getRdv();
   if (list.some(x => x.id !== editingRdvId && x.date === date && x.time === time && x.status !== 'Annulé')){ toast('Ce créneau vient d\'être pris : choisissez une autre heure.'); fillSlots(); return; }
   const edited = !!editingRdvId;
@@ -3745,10 +3998,10 @@ $('rdvSend').addEventListener('click', async () => {
   if (edited){
     saved = list.find(x => x.id === editingRdvId);
     if (!saved){ toast('Rendez-vous introuvable.'); return; }
-    Object.assign(saved, { service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), status: 'En attente', modified: new Date().toISOString() });
+    Object.assign(saved, { service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), doctor: docMat, doctorName: docName, status: 'En attente', modified: new Date().toISOString() });
   } else {
     saved = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ref: 'RDV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), created: new Date().toISOString(),
-      code: code, name: name, tel: tel, service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), status: 'En attente' };
+      code: code, name: name, tel: tel, service: v('rd-svc'), mode: v('rd-mode'), date: date, time: time, note: v('rd-note'), doctor: docMat, doctorName: docName, status: 'En attente' };
     list.push(saved);
   }
   if (!setRdv(list)) return;
@@ -3772,6 +4025,8 @@ function openRdvFromAdmin(tab){
   const box = document.querySelector('#rdvModal .rv-box'); if (box) box.scrollTop = 0;
 }
 function openRdvViewer(){
+  /* Médecins et secrétariat : connexion personnelle uniquement, jamais la page administration. */
+  if (!adminAuthed){ openStaff(); return; }
   $('rdvModal').classList.add('open');
   $('rvBackAdmin').hidden = !adminAuthed;
   const ok = (rvAuthed || adminAuthed) && (!Cloud.on() || Cloud.authed);
@@ -3941,7 +4196,7 @@ function heroFigure(st){
     default: return st.n;
   }
 }
-function refreshAllStats(){ try { renderStats(); } catch(e){} }
+function refreshAllStats(){ try { renderStats(); } catch(e){} try { ensureStaffFooterLink(); } catch(e){} }
 function renderHeroStats(){
   const el = $('heroStats'); if (!el) return;
   el.innerHTML = (DATA.hero.stats || []).map(st => {
@@ -3974,14 +4229,14 @@ function speakRdv(){
   if (!('speechSynthesis' in window) || !rdvText) return;
   const u = new SpeechSynthesisUtterance(rdvText); u.lang = 'fr-FR'; u.rate = .95;
   u.onstart = () => { rdvSpoken = true; };
-  u.onerror = () => { if (!rdvSpoken) armVoice(); };
+  u.onerror = () => {};
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 function armVoice(){
   const go = () => { ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, go)); if (!rdvSpoken) speakRdv(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, go, { once: true }));
 }
-function showDoctorBanner(){
+function showDoctorBanner(){ /* Les rendez-vous ne sont plus affichés dans la barre du bas : voir l'Espace personnel. */ return;
   const list = getRdv().filter(r => r.date === todayLocal() && r.status !== 'Annulé').sort((a, b) => a.time.localeCompare(b.time));
   $('docTitle').textContent = '📅 Rendez-vous du jour : ' + list.length;
   const box = $('docList'); box.innerHTML = '';
@@ -3991,15 +4246,9 @@ function showDoctorBanner(){
   rdvText = list.length
     ? 'Bonjour Docteur. Vous avez ' + list.length + ' rendez-vous aujourd\'hui. ' + list.map(r => 'À ' + sayTime(r.time) + ', ' + r.name + ', ' + r.service + '.').join(' ')
     : 'Bonjour Docteur. Aucun rendez-vous n\'est prévu aujourd\'hui.';
-  speakRdv(); armVoice();
+  /* L'annonce vocale n'est plus lancée automatiquement : elle est dans l'Espace médecin. */
 }
-$('docSpeak').addEventListener('click', () => { rdvSpoken = false; speakRdv(); });
-$('docClose').addEventListener('click', () => { $('docBanner').hidden = true; if ('speechSynthesis' in window) speechSynthesis.cancel(); });
-$('rdvDevice').addEventListener('change', e => {
-  if (e.target.checked){ localStorage.setItem('hc_doctor', '1'); toast('Annonce vocale activée sur cet appareil.'); }
-  else { localStorage.removeItem('hc_doctor'); toast('Annonce vocale désactivée.'); }
-});
-function renderRdvAdmin(){ $('rdvDevice').checked = !!localStorage.getItem('hc_doctor'); }
+function renderRdvAdmin(){ }
 
 $('rdvViewHero').addEventListener('click', openRdvViewer);
 
@@ -4331,7 +4580,7 @@ const Cloud = {
     $('accRole').closest('.f-field').hidden = true;
     this.c.auth.getSession().then(async ({ data }) => {
       if (data && data.session){ this.authed = true; await this.afterLogin(); }
-      else if (localStorage.getItem('hc_doctor')) showDoctorBanner();
+      
     });
   },
   async login(email, pass){
@@ -4341,7 +4590,7 @@ const Cloud = {
     if (chk.error || !chk.data){ await this.c.auth.signOut(); return false; }
     this.authed = true; await this.afterLogin(); return true;
   },
-  async afterLogin(){ if (await this.pull()){ this.subscribe(); if (localStorage.getItem('hc_doctor')) showDoctorBanner(); } },
+  async afterLogin(){ if (await this.pull()){ this.subscribe(); } },
   async pull(){
     const [r, p] = await Promise.all([this.c.from('rdv').select('id,data'), this.c.from('patients').select('code,data')]);
     if (r.error || p.error){ toast('Synchronisation impossible (réseau ou droits).'); return false; }
@@ -4429,7 +4678,7 @@ $('ptAlertBtn').addEventListener('click', async () => {
 });
 window.addEventListener('online', () => Cloud.flush());
 Cloud.init();
-if (Cloud.on()){ Cloud.flush(); Cloud.stats(); Cloud.startPolling(); } else if (localStorage.getItem('hc_doctor')) showDoctorBanner();
+if (Cloud.on()){ Cloud.flush(); Cloud.stats(); Cloud.startPolling(); } 
 
 handleInviteLink();
 
@@ -4906,21 +5155,7 @@ $('id-search-all').addEventListener('input', idRenderTables);
 $('st-mode').addEventListener('change', idRenderStats);
 $('id-status-filter').addEventListener('change', idRenderTables);
 
-/* ═══════════════ PLEIN ÉCRAN À L'OUVERTURE ═══════════════ */
-(function(){
-  const root = document.documentElement;
-  const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
-  function enterFs(){
-    if (!canFs || document.fullscreenElement || document.webkitFullscreenElement) return;
-    const req = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
-    if (req && req.catch) req.catch(() => {});
-  }
-  // Le navigateur refuse le plein écran sans geste de l'utilisateur :
-  // on tente à l'ouverture, puis au premier clic, toucher ou appui sur une touche.
-  enterFs();
-  const once = (e) => { if (e && e.target && e.target.closest && e.target.closest('#fsBtn')) return; enterFs(); ['pointerdown','keydown','touchstart'].forEach(ev => document.removeEventListener(ev, once, true)); };
-  ['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, once, true));
-})();
+/* Ouverture normale : le plein écran n'est plus lancé automatiquement, il reste disponible avec le bouton. */
 
 /* ═══════════════ BOUTON PLEIN ÉCRAN ═══════════════ */
 (function(){
